@@ -1,0 +1,50 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "schema",
+  "root": "packages/schema",
+  "sourceRoot": "packages/schema/src",
+  "projectType": "library",
+  "tags": [
+    "scope:shared",
+    "type:util"
+  ],
+  "targets": {
+    "test": {
+      "executor": "@nx/vitest:test",
+      "outputs": [
+        "{options.reportsDirectory}"
+      ],
+      "options": {
+        "config": "packages/schema/vite.config.ts"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "outputs": [
+        "{options.outputFile}"
+      ],
+      "options": {
+        "lintFilePatterns": [
+          "packages/schema/**/*.ts",
+          "packages/schema/**/*.tsx",
+          "packages/schema/**/*.js",
+          "packages/schema/**/*.jsx",
+          "packages/schema/**/*.mjs",
+          "packages/schema/**/*.cjs"
+        ]
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": [
+        "default",
+        "^production"
+      ],
+      "options": {
+        "cwd": "packages/schema",
+        "command": "tsc --noEmit -p tsconfig.json"
+      }
+    }
+  }
+}

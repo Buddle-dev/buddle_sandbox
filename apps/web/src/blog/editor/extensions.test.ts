@@ -3,7 +3,15 @@ import { Editor } from '@tiptap/core';
 import { baseExtensions } from './extensions';
 import { filterSlash, SLASH_ITEMS } from './slash-items';
 
-const make = (md = '') => new Editor({ extensions: baseExtensions(), content: md, contentType: 'markdown' });
+// 만든 에디터는 매 테스트 뒤에 파괴한다 — 남겨 두면 ProseMirror DOMObserver 타이머가 jsdom 이 내려간 뒤에 돌아
+// "document is not defined" 가 테스트 밖에서 터진다(nx 병렬 부하에서 web:test 가 조용히 실패하던 원인)
+const editors: Editor[] = [];
+afterEach(() => editors.splice(0).forEach((e) => e.destroy()));
+const make = (md = '') => {
+  const e = new Editor({ extensions: baseExtensions(), content: md, contentType: 'markdown' });
+  editors.push(e);
+  return e;
+};
 const item = (id: string) => SLASH_ITEMS.find((i) => i.id === id)!;
 
 describe('editor markdown round-trip', () => {

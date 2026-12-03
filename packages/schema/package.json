@@ -1,0 +1,14 @@
+{
+  "name": "@sandbox/schema",
+  "version": "0.0.0",
+  "private": true,
+  "description": "브라우저 ↔ 서버 계약(zod) — Route Handler 입력 검증과 클라이언트 타입의 SSOT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "zod": "^4.6.6"
+  }
+}

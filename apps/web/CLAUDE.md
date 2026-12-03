@@ -36,6 +36,9 @@ src/seo/             검색 · GEO. 사이트 메타 SSOT 는 seo/site.ts(도메
                      새 페이지는 pageMetadata({ title, description, path }) 로 canonical · OG · 트위터를 한 번에 — Next 는 하위 openGraph 가
                      상위 것을 통째로 대체한다. 구조화 데이터는 <JsonLd data={graph(...)}/>. 검색 엔진 소유 확인은 env
                      (GOOGLE_SITE_VERIFICATION · NAVER_SITE_VERIFICATION · BING_SITE_VERIFICATION, 빌드 때 읽음).
+src/blog/comments/   익명 댓글. 브라우저 → /api/posts/[slug]/comments · /api/comments/[id] → Supabase RPC.
+                     env(SUPABASE_URL · SUPABASE_SECRET_KEY · COMMENT_IP_SALT)가 없으면 API 503 + UI 「댓글은 곧 열려요」.
+                     규칙(레이트리밋 · 잠금 · 답글 깊이)은 SQL 에만 있다 — 여기서 다시 구현하지 않는다. 켜는 절차는 supabase/README.md
 src/shell/           세 라우트 공통 — palette-items(⌘K 항목) · clipboard. 조립은 app/command-palette.tsx
 tests/setup.ts       jsdom 폴리필
 ```

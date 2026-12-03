@@ -20,7 +20,7 @@
 | 경로 | 내용 |
 |---|---|
 | `/` | **랜딩 v2** — 도메인 루트로 접속하면 바로 보이는 페이지. 스펙 `docs/handoff/landing-v2/` (2026-11-01 적용) |
-| `/blog` · `/blog/[slug]` | **개발 블로그**(2026-12-03~, velog 84편 이전 · SSG). 원본 `apps/web/content/posts/*.md` → 에디터를 켜면 Supabase. 스펙 `docs/handoff/blog-calendar/`, 결정 `docs/architecture.md` §1.6 |
+| `/blog` · `/blog/[slug]` | **개발 블로그**(2026-12-03~, velog 84편 이전 · SSG). 원본 `apps/web/content/posts/*.md` → 에디터를 켜면 Supabase. 스펙 `docs/handoff/blog-calendar/`, 결정 `docs/architecture.md` §1.6. **익명 댓글**(2026-12-03~): Supabase(`supabase/`, 켜는 절차 `supabase/README.md`) — env 가 없으면 「댓글은 곧 열려요」 |
 | `/write` · `/write/[id]` | **노션식 글쓰기 에디터 — 꺼 둠**(2026-12-03). 프로덕션은 항상 404. OAuth + 내 id 일치 시에만 열린다(`src/blog/editor/can-write.ts`). 로컬 확인은 `BLOG_EDITOR_DEV_BYPASS=1` |
 | `/calendar` | **공개 교육 일정**(2026-11-27~, 기업명 마스킹 정적 데이터 `apps/web/src/calendar/schedule.ts`). 초대 로그인 · 상세 열람은 Supabase 연동 때 → `docs/handoff/blog-calendar/` |
 
