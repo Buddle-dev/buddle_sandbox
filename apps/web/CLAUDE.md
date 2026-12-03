@@ -28,6 +28,10 @@ src/landing/         랜딩 전용 (content · scroll · observe · fx · sectio
                      fx/ = words · bars · theme-mix · shards · sparkline · stack · course-filter · magnet · hero-fade · latest · dissolve · intro · meta (순수 함수 + 테스트, WebGL/DOM 없이 Vitest 로 고정)
                      filter/store.ts = 산업군 막대 ↔ 강의 이력이 공유하는 필터 상태
 src/blog/            블로그(목록 · 글 · 렌더). 글 원본은 content/posts/*.md, 이미지 public/blog/img/ — tools/migrate-velog.mjs 가 만든다
+src/blog/editor/     노션식 에디터(Tiptap 3). **꺼 둔 상태가 기본** — /write 는 canWrite() 가 false 면 404.
+                     켜는 조건: BLOG_EDITOR_ENABLED=true + 세션 user id === BLOG_OWNER_USER_ID(세션은 OAuth 연동 전까지 null).
+                     로컬에서 보기: BLOG_EDITOR_DEV_BYPASS=1 (NODE_ENV=production 이면 무시). 에디터 번들은 /write 에서만 dynamic import(ssr:false).
+                     초안은 지금 IndexedDB(EditorStore 인터페이스) — Supabase 를 붙이면 구현체만 바꾼다.
 src/shell/           세 라우트 공통 — palette-items(⌘K 항목) · clipboard. 조립은 app/command-palette.tsx
 tests/setup.ts       jsdom 폴리필
 ```

@@ -518,3 +518,30 @@ html {
   text-align: left;
 }
 .blog-prose th { background: var(--bs-color-bg-subtle); color: var(--bs-color-fg-default); font-weight: var(--text-h3--font-weight); }
+
+/* ───────── 블로그 에디터(.blog-editor = Tiptap ProseMirror 루트, .blog-prose 와 함께 붙는다) ───────── */
+.blog-editor { outline: none; min-height: 50dvh; }
+.blog-editor > :first-child { margin-top: 0; }
+/* 빈 블록 안내 — Placeholder 확장이 data-placeholder 를 단다 */
+.blog-editor :is(p, h2, h3, h4).is-empty::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--bs-color-fg-subtle);
+}
+.blog-editor ul[data-type="taskList"] { list-style: none; padding-left: 0; }
+.blog-editor ul[data-type="taskList"] li { display: flex; gap: calc(var(--spacing) * 2); align-items: flex-start; }
+.blog-editor ul[data-type="taskList"] li > label { margin-top: 0.3em; }
+.blog-editor ul[data-type="taskList"] li > div { flex: 1; }
+.blog-editor img.ProseMirror-selectednode,
+.blog-editor hr.ProseMirror-selectednode { outline: 2px solid var(--bs-color-accent-default); outline-offset: 2px; }
+.blog-editor pre { background: var(--shiki-background); color: var(--shiki-foreground); }
+/* lowlight(highlight.js 클래스) → 읽기 화면과 같은 --shiki-* 토큰 색 */
+.blog-editor :is(.hljs-comment, .hljs-quote) { color: var(--shiki-token-comment); font-style: italic; }
+.blog-editor :is(.hljs-keyword, .hljs-selector-tag, .hljs-built_in, .hljs-type) { color: var(--shiki-token-keyword); }
+.blog-editor :is(.hljs-string, .hljs-regexp, .hljs-template-variable) { color: var(--shiki-token-string); }
+.blog-editor :is(.hljs-title, .hljs-section, .hljs-function) { color: var(--shiki-token-function); }
+.blog-editor :is(.hljs-number, .hljs-literal, .hljs-symbol, .hljs-attr, .hljs-variable) { color: var(--shiki-token-constant); }
+.blog-editor :is(.hljs-params, .hljs-attribute) { color: var(--shiki-token-parameter); }
+.blog-editor :is(.hljs-link, .hljs-meta) { color: var(--shiki-token-link); }

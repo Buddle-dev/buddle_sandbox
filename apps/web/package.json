@@ -10,14 +10,26 @@
     "start": "next start -p 3000"
   },
   "dependencies": {
+    "@floating-ui/dom": "^1.8.0",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@sandbox/ui": "*",
     "@shikijs/rehype": "^4.6.0",
+    "@tiptap/extension-code-block-lowlight": "^3.35.1",
+    "@tiptap/extension-image": "^3.35.1",
+    "@tiptap/extension-list": "^3.35.1",
+    "@tiptap/extensions": "^3.35.1",
+    "@tiptap/markdown": "^3.35.1",
+    "@tiptap/pm": "^3.35.1",
+    "@tiptap/react": "^3.35.1",
+    "@tiptap/starter-kit": "^3.35.1",
+    "@tiptap/suggestion": "^3.35.1",
     "github-slugger": "^2.0.0",
     "gray-matter": "^4.0.3",
     "hast-util-to-jsx-runtime": "^2.3.7",
     "hast-util-to-string": "^3.0.1",
+    "idb-keyval": "^6.3.0",
+    "lowlight": "^3.3.0",
     "maath": "^0.10.8",
     "next": "^16.4.6",
     "react": "^19.3.0",
@@ -28,12 +40,14 @@
     "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",
     "remark-rehype": "^11.1.2",
+    "server-only": "^0.0.1",
     "shiki": "^4.6.0",
     "three": "^0.186.1",
     "unified": "^11.0.5",
     "unist-util-visit": "^5.2.0"
   },
   "devDependencies": {
-    "@types/hast": "^3.0.5"
+    "@types/hast": "^3.0.5",
+    "fake-indexeddb": "^6.2.8"
   }
 }

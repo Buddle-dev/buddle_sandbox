@@ -16,6 +16,7 @@ export * from './components/sheet';
 export * from './components/responsive-dialog';
 export * from './components/popover';
 export * from './components/dropdown-menu';
+export * from './components/select';
 export * from './components/tooltip';
 export * from './components/toast';
 export * from './components/skeleton';

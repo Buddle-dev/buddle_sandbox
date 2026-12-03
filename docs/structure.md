@@ -76,7 +76,7 @@ buddle_sandbox/
 ├─ apps/
 │  └─ web/                       @sandbox/web — Next.js 16 App Router (scope:web type:app)
 │     ├─ CLAUDE.md · project.json · package.json · next.config.ts · tsconfig.json · postcss.config.mjs · vite.config.ts
-│     ├─ app/                    라우트(서버 컴포넌트): layout.tsx(Ambient + Shell) · shell.tsx · page.tsx(/) · blog/ · calendar/ · globals.css
+│     ├─ app/                    라우트(서버 컴포넌트): layout.tsx(Ambient + Shell) · shell.tsx · page.tsx(/) · blog/ · calendar/ · write/[[...id]](에디터 게이트, 기본 404) · globals.css
 │     ├─ public/hero/            glaze-loop.mp4 · glaze-poster.jpg (Claude Design 캔버스 아트보드 D)
 │     ├─ src/landing/            랜딩 v2 전용
 │     │  ├─ content/landing.ts   내용 SSOT (2026-10 공개용 이력서)
@@ -90,6 +90,7 @@ buddle_sandbox/
 │     │  └─ landing.tsx          컴포지션
 │     ├─ src/calendar/           schedule.ts(마스킹된 공개 일정 데이터) · month.ts(월 그리드 · 펼치기 · 통계, 순수 함수) · calendar-view.tsx
 │     ├─ src/blog/               types(PostSource) · posts(파일 원본 · 요약) · posts-filter(순수, 클라이언트 공용) · render(마크다운 → React, shiki) · blog-index · toc · format
+│     │  └─ editor/            노션식 에디터(꺼 둠, /write 전용 동적 import): access · can-write(server-only) · draft · autosave · store(IndexedDB) · templates · extensions · slash-items · slash-command · block-ops · block-handle · bubble-toolbar · property-panel · editor-app · editor-loader
 │     ├─ content/posts/          블로그 글 원본(.md, 84편 — velog 에서 옮김). 에디터를 켜면 Supabase posts 로 넘어간다
 │     ├─ public/blog/img/        글 이미지(velog CDN 에서 복사, 파일명 = URL 해시)
 │     └─ tests/setup.ts          jsdom 폴리필 (window 가 없는 node 환경 테스트도 허용)
