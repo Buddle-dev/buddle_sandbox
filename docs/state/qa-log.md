@@ -4,6 +4,44 @@
 > 기록 대상: qa-verifier 지적 사항, 개발 중 스스로 발견한 버그, 컨벤션 위반(토큰 하드코딩·경계·커밋 규칙), 재현 안 되는 간헐 이슈, 의도적으로 미룬 결함.
 > 형식: `[상태] 증상 → 원인 → 조치(커밋)`. 상태는 `fixed` / `open` / `deferred` / `wontfix` / `flaky`.
 
+## 2026-12-03 — 노션식 에디터, 꺼 둔 상태 (PR feat/blog-editor)
+범위: `apps/web/src/blog/editor/*` · `app/write/[[...id]]` · `packages/ui` Select(신규) · `globals.css`(.blog-editor) · Tiptap 3 의존성.
+
+### qa-verifier 판정
+- **PASS**(지적 있음). 프로덕션 게이트·번들 분리·토큰·경계·정확성 6항목 모두 통과.
+  - prod 빌드 + `BLOG_EDITOR_DEV_BYPASS=1` + `BLOG_EDITOR_ENABLED=true` 에서 `/write` · `/write/abc` 는 404.
+  - `/` · `/blog` · `/blog/[slug]` · `/calendar` 청크에 tiptap 이 없다.
+- [fixed] MEDIUM: 자동 저장 대기 중(800ms 안)에 열린 초안을 지우면 다시 살아난다.
+  - 원인: `remove → open(rest)` 의 `saver.flush()` 가 지운 초안을 다시 put.
+  - 조치: 지우기 전에 `saver.cancel()`, 그리고 `cancel()` 이 대기값을 버리게(`pending()` 도 false). 회귀 테스트를 추가했다(메뉴를 먼저 열고, 수정하고, 바로 삭제).
+- [fixed] LOW: 링크 버튼 라벨의 ⌘K 가 실제로는 전역 ⌘K 팔레트와 겹친다(링크 단축키는 없다) → 라벨에서 뺐다.
+- [fixed] LOW: 슬러그 칸이 포커스만 빠져도 저장했다(updatedAt 갱신) → 값이 그대로면 아무것도 안 한다.
+- [fixed] LOW: 이모지·기호만으로 된 제목은 빈 슬러그로 게시가 통과했다 → `publishProblems` 에 slug 항목을 추가했다(테스트 포함).
+- [fixed] LOW: `.md` 내려받기 직후 `revokeObjectURL` → 1초 뒤로 미뤘다.
+- [fixed] LOW: 임의 px 값을 4px 스케일 유틸로 바꿨다(`size-6.5` · `size-4.5` · `w-65` · `pl-22`). 레이아웃 폭(232/300/640/728/1440)은 기존 관례대로 남겼다.
+- [deferred] 슬러그가 기존 `content/posts` 와 겹치는지 검사하지 않는다 → Supabase 로 원본을 옮길 때 DB unique 제약으로 처리한다.
+
+### 개발 중 발견
+- [fixed] `/write` 에 들어올 때마다 빈 초안이 하나씩 쌓였다 → 비어 있는 최근 초안을 다시 쓴다(테스트 포함).
+- [fixed] 사이드바 테스트의 `/둘째 글/` 이 행 버튼과 「… 메뉴」 버튼에 같이 걸렸다 → 메뉴 버튼을 빼는 정규식으로 바꿨다.
+- [wontfix] 숨겨진 브라우저 pane 에서 제목 Enter 를 눌러도 본문으로 포커스가 가지 않았다.
+  - 원인: Tiptap `focus()` 가 requestAnimationFrame 안에서 돈다. 숨겨진 탭은 rAF 가 멈춘다.
+  - 보이는 탭에서는 정상이다(포커스 로그로 확인). 코드 결함이 아니다.
+- [fixed] 드래그 핸들 공식 확장(`@tiptap/extension-drag-handle-react`)이 yjs 협업 peer 를 끌고 왔다 → 지우고 블록 핸들을 직접 만들었다.
+- [flaky] `nx run-many -t lint test typecheck` 가 한 번 "Failed tasks" 로 끝났다. 캐시 없이 다시 돌리면 2회 모두 green 이었고, 어느 태스크였는지는 출력이 잘려 확인하지 못했다. editor-app 테스트의 실제 시간 대기(1s)가 부하에서 흔들릴 수 있다 — 다시 나오면 가짜 타이머로 바꾼다.
+
+### 검증
+- dev(우회 플래그, 1440px)에서 확인한 것:
+  - 3열 레이아웃.
+  - 슬래시 메뉴: `/제목` 필터 → ↓ → Enter 로 h3 삽입, 마크다운 `### 소제목`.
+  - 블록 핸들 「복제」.
+  - md 보기(frontmatter 가 content/posts 형식과 같다).
+  - 새로고침 후 초안 복원.
+- dev 에서 우회 플래그를 끄면 `/write` 는 404.
+
+### 커밋에서 제외
+- `nx.json` · `apps/web/tsconfig.tsbuildinfo` · `apps/web/AGENTS.md` · `docs/*.zip`(이전과 같다).
+
 ## 2026-12-03 — 블로그 읽기 + velog 84편 이전 (PR feat/blog-velog)
 범위: `tools/migrate-velog.mjs` · `apps/web/content/posts` · `apps/web/public/blog/img` · `apps/web/src/blog/*` · `app/blog/**` · `app/sitemap.ts` · `app/robots.ts` · `globals.css`(.blog-prose · --shiki-*) · `tests/setup.ts`.
 
