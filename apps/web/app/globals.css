@@ -387,3 +387,134 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .landing-intro-chip { opacity: 1; scale: 1; transition: none; }
 }
+
+/* ───────── 블로그 본문(.blog-prose) — 마크다운 결과물이라 클래스를 붙일 수 없어 요소 선택자로 입힌다. 값은 전부 토큰 ───────── */
+/* 코드 하이라이트: shiki css-variables 테마(src/blog/render.tsx)의 --shiki-* 를 토큰 색에 묶는다. 라이트/다크는 semantic 과 같은 3블록 */
+:root {
+  --shiki-foreground: var(--bs-color-fg-default);
+  --shiki-background: var(--bs-color-bg-subtle);
+  --shiki-token-comment: var(--bs-color-fg-muted);
+  --shiki-token-keyword: var(--bs-color-violet-700);
+  --shiki-token-function: var(--bs-color-blue-700);
+  --shiki-token-string: var(--bs-color-celadon-700);
+  --shiki-token-string-expression: var(--bs-color-celadon-700);
+  --shiki-token-constant: var(--bs-color-blue-600);
+  --shiki-token-parameter: var(--bs-color-fg-body);
+  --shiki-token-punctuation: var(--bs-color-fg-muted);
+  --shiki-token-link: var(--bs-color-fg-link);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --shiki-token-keyword: var(--bs-color-violet-300);
+    --shiki-token-function: var(--bs-color-blue-300);
+    --shiki-token-string: var(--bs-color-celadon-300);
+    --shiki-token-string-expression: var(--bs-color-celadon-300);
+    --shiki-token-constant: var(--bs-color-blue-200);
+  }
+}
+.dark,
+[data-theme="dark"] {
+  --shiki-token-keyword: var(--bs-color-violet-300);
+  --shiki-token-function: var(--bs-color-blue-300);
+  --shiki-token-string: var(--bs-color-celadon-300);
+  --shiki-token-string-expression: var(--bs-color-celadon-300);
+  --shiki-token-constant: var(--bs-color-blue-200);
+}
+
+.blog-prose {
+  font-size: var(--text-body-lg);
+  line-height: var(--text-body-lg--line-height);
+  color: var(--bs-color-fg-body);
+  overflow-wrap: break-word;
+}
+.blog-prose > * + * { margin-top: calc(var(--spacing) * 5); }
+.blog-prose :is(h2, h3, h4, h5, h6) {
+  color: var(--bs-color-fg-default);
+  scroll-margin-top: calc(var(--spacing) * 28);
+}
+.blog-prose h2 {
+  margin-top: calc(var(--spacing) * 14);
+  font-size: var(--text-h2);
+  line-height: var(--text-h2--line-height);
+  font-weight: var(--text-h2--font-weight);
+  letter-spacing: var(--text-h2--letter-spacing);
+}
+.blog-prose h3 {
+  margin-top: calc(var(--spacing) * 10);
+  font-size: var(--text-h3);
+  line-height: var(--text-h3--line-height);
+  font-weight: var(--text-h3--font-weight);
+}
+.blog-prose :is(h4, h5, h6) {
+  margin-top: calc(var(--spacing) * 8);
+  font-size: var(--text-body-lg);
+  font-weight: var(--text-h1--font-weight);
+}
+.blog-prose :is(h2, h3, h4, h5, h6) + * { margin-top: calc(var(--spacing) * 3); }
+.blog-prose a {
+  color: var(--bs-color-fg-link);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.blog-prose strong { color: var(--bs-color-fg-default); font-weight: var(--text-h1--font-weight); }
+.blog-prose :is(ul, ol) { padding-left: calc(var(--spacing) * 6); }
+.blog-prose ul { list-style: disc; }
+.blog-prose ol { list-style: decimal; }
+.blog-prose li + li,
+.blog-prose li > :is(ul, ol) { margin-top: calc(var(--spacing) * 1.5); }
+.blog-prose li::marker { color: var(--bs-color-fg-muted); }
+.blog-prose li:has(> input[type="checkbox"]) { list-style: none; margin-left: calc(var(--spacing) * -6); }
+.blog-prose input[type="checkbox"] { margin-right: calc(var(--spacing) * 2); accent-color: var(--bs-color-accent-default); }
+.blog-prose blockquote {
+  border-left: 3px solid var(--bs-color-border-strong);
+  padding-left: calc(var(--spacing) * 4);
+  color: var(--bs-color-fg-muted);
+}
+.blog-prose hr { border: 0; border-top: 1px solid var(--bs-color-border-default); margin-block: calc(var(--spacing) * 10); }
+.blog-prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--bs-color-border-default);
+}
+.blog-prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  padding: 0.15em 0.4em;
+  border-radius: var(--radius-sm);
+  background: var(--bs-color-bg-muted);
+  color: var(--bs-color-fg-default);
+}
+.blog-prose pre {
+  position: relative;
+  overflow-x: auto;
+  padding: calc(var(--spacing) * 4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--bs-color-border-default);
+  font-family: var(--font-mono);
+  font-size: var(--text-code);
+  line-height: var(--text-code--line-height);
+  tab-size: 2;
+}
+/* 언어 라벨 — shiki 변환기가 data-lang 을 단다. text(언어 없음)는 표시하지 않는다 */
+.blog-prose pre[data-lang]:not([data-lang="text"])::before {
+  content: attr(data-lang);
+  position: absolute;
+  top: calc(var(--spacing) * 2);
+  right: calc(var(--spacing) * 3);
+  font-size: var(--text-caption);
+  color: var(--bs-color-fg-muted);
+}
+.blog-prose table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: var(--text-body);
+}
+.blog-prose :is(th, td) {
+  border: 1px solid var(--bs-color-border-default);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  text-align: left;
+}
+.blog-prose th { background: var(--bs-color-bg-subtle); color: var(--bs-color-fg-default); font-weight: var(--text-h3--font-weight); }

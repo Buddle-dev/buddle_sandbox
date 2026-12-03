@@ -27,6 +27,7 @@ app/globals.css      @import "@sandbox/ui/styles.css" + 리빌(기본/fade/rise)
 src/landing/         랜딩 전용 (content · scroll · observe · fx · sections · three) — 트리는 docs/structure.md
                      fx/ = words · bars · theme-mix · shards · sparkline · stack · course-filter · magnet · hero-fade · latest · dissolve · intro · meta (순수 함수 + 테스트, WebGL/DOM 없이 Vitest 로 고정)
                      filter/store.ts = 산업군 막대 ↔ 강의 이력이 공유하는 필터 상태
+src/blog/            블로그(목록 · 글 · 렌더). 글 원본은 content/posts/*.md, 이미지 public/blog/img/ — tools/migrate-velog.mjs 가 만든다
 src/shell/           세 라우트 공통 — palette-items(⌘K 항목) · clipboard. 조립은 app/command-palette.tsx
 tests/setup.ts       jsdom 폴리필
 ```

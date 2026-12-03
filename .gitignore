@@ -32,3 +32,7 @@ test-results/
 
 # 로컬 전용 — 고객사 실명 등 공개 저장소에 둘 수 없는 검사 데이터
 *.local.json
+
+# 배포 빌드 산출물 (SST · OpenNext)
+.sst/
+apps/web/.open-next/

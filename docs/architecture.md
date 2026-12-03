@@ -98,7 +98,12 @@
 
 ---
 
-## 1.6 블로그 글 — velog 90편을 어디에 두고 어떻게 관리하나 (2026-11-10, 제안)
+## 1.6 블로그 글 — velog 90편을 어디에 두고 어떻게 관리하나 (2026-11-10 제안 → 2026-12-03 단계적 확정)
+
+> **2026-12-03 결정(사용자 승인 계획):** 별도 백엔드 서버 없이 Supabase + Next Route Handler 로 간다.
+> 1단계(지금): 글 원본은 저장소 `apps/web/content/posts/*.md`(84편, 빈 글 6편 제외) + 정적 생성(SSG). 이미지 191개는 `public/blog/img/` 로 복사(CSP `img-src 'self'` 유지). 만료된 Notion 이미지 3개는 안내 문구로 대체.
+> 2단계(에디터를 켤 때): `seed-posts` 로 Supabase `posts` 에 올리고 원본을 DB 로 넘긴다. 화면은 `PostSource`(`apps/web/src/blog/types.ts`)만 보므로 구현체 하나만 바꾼다.
+> 카테고리 매핑 · 한글 슬러그 유지 · velog 원문 링크 유지는 아래 제안대로. 숫자뿐인 velog 슬러그(예: `16`)는 제목에서 다시 만든다.
 
 ### 사실 (가져온 것)
 - `node tools/import-velog.mjs buddle6091 docs/archive/velog` — velog 공개 GraphQL 로 **공개 글 90편 전부**(2022-09-23 ~ 2024-06-22)를 Markdown 으로 저장. 전부 Markdown 원문, 합계 약 27만 자(파일 788KB).
@@ -227,7 +232,7 @@ supabase  org_label           org_name_norm unique, industry, size, status(appro
 ## 3. 결정 대기 (사용자)
 1. **배포 목적** — AWS 운영 경험이 목표(→ SST+OpenNext)인가, 가장 단순·저렴(→ Cloudflare Workers)인가. 서버리스 실행 모델 자체가 부담이면 Next 컨테이너(Fargate/Fly) 도 선택지. 어느 쪽이든 Cloudflare+AWS 이중 CDN 은 안 한다.
 2. **캘린더 인증** — Google Cloud 프로젝트 + 서비스 계정 생성에 동의하는가(권장 C). 아니면 비밀 iCal 주소(B)로 시작하고 나중에 C 로 올린다.
-4. **velog 글 이전**(1.6절) — `content_md` 원본으로 뒤집기 · 카테고리 매핑(TIL/Trouble Shooting/Coding Test → 개발, Experience → 회고) · 한글 슬러그 유지 · velog 원문을 남길지.
+4. ~~**velog 글 이전**(1.6절)~~ — 2026-12-03 확정(1.6절 머리말).
 3. **라벨 enum 초기 목록** — 업종 ~10개 · 규모 6개 문구 확정(`packages/schema/calendar.ts`).
 
 ### 확정 (2026-11-02)
