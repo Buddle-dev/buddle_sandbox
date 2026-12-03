@@ -1,49 +1,29 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
 
-import { LANDING } from '../../src/landing/content/landing';
+import { BlogIndex } from '../../src/blog/blog-index';
+import { posts } from '../../src/blog/posts';
 
-export const metadata: Metadata = { title: '블로그' };
-
-const velog = LANDING.contact.links.find((l) => l.label === 'Tech Blog');
+export const metadata: Metadata = {
+  title: '블로그',
+  description: '프론트엔드 개발 · 트러블슈팅 · 회고 글. 2022년부터 velog 에 쓴 글을 옮겨 왔어요.',
+  alternates: { canonical: '/blog' },
+};
 
 /**
- * Phase 2(Step 2) 에서 글 목록으로 교체된다. 지금은 정직한 빈 상태 —
- * 범용 EmptyState(점선 상자) 대신 직접 쓴 안내 + 지금 글이 있는 곳(velog, 이력서의 Tech Blog 링크)으로 보낸다.
+ * 블로그 목록 — 정적 생성. HTML 에는 전체 목록이 들어가고(크롤러 · JS 없는 환경),
+ * 브라우저가 주소(?category&tag&q)를 읽어 거른다. useSearchParams 는 쓰지 않는다 — 정적 라우트에서는 목록 전체가 클라이언트 전용이 된다.
  */
-export default function BlogPage() {
+export default async function BlogPage() {
+  const list = await posts.list();
   return (
-    <div className="mx-auto flex max-w-[800px] flex-col gap-8 px-4 pt-14 pb-24 medium:px-8 medium:pt-20">
-      <h1 className="text-h1 text-fg-default medium:text-display">블로그</h1>
-      <div className="flex flex-col gap-3 border-t border-border-default pt-8">
-        <p className="text-h3 font-semibold text-fg-default">아직 이곳에 올린 글은 없어요.</p>
-        <p className="max-w-content text-body-lg text-fg-body">개발 · 회고 · 교육 글을 여기에 올릴 예정입니다. 그 전까지 쓴 글은 velog 에 있어요.</p>
-      </div>
-      <ul className="flex flex-col border-t border-border-default">
-        {velog && (
-          <li className="border-b border-border-default">
-            <a
-              href={velog.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="focus-ring group flex items-baseline justify-between gap-4 rounded-sm py-5 text-h3 font-semibold text-fg-default"
-            >
-              <span className="underline-offset-4 group-hover-fine:underline">velog 에서 글 읽기</span>
-              <span className="flex items-center gap-1 font-mono text-label font-normal text-fg-muted">
-                velog.io/@buddle6091
-                <ArrowUpRight aria-hidden="true" className="size-4" />
-              </span>
-            </a>
-          </li>
-        )}
-        <li className="border-b border-border-default">
-          <Link href="/" className="focus-ring group flex items-baseline justify-between gap-4 rounded-sm py-5 text-h3 font-semibold text-fg-default">
-            <span className="underline-offset-4 group-hover-fine:underline">소개로 돌아가기</span>
-            <span className="font-mono text-label font-normal text-fg-muted">/</span>
-          </Link>
-        </li>
-      </ul>
+    <div className="mx-auto flex w-full max-w-landing flex-col gap-10 px-4 pt-14 pb-24 medium:px-8 medium:pt-20">
+      <header className="flex flex-col gap-4">
+        <h1 className="text-h1 text-fg-default medium:text-display">블로그</h1>
+        <p className="max-w-content text-body-lg text-fg-body">
+          개발하면서 막혔던 것, 배운 것, 돌아본 것을 적어요. 2022년부터 velog 에 쓴 글을 이곳으로 옮겨 왔습니다.
+        </p>
+      </header>
+      <BlogIndex posts={list} />
     </div>
   );
 }

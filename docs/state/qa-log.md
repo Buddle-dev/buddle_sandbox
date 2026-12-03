@@ -4,6 +4,30 @@
 > 기록 대상: qa-verifier 지적 사항, 개발 중 스스로 발견한 버그, 컨벤션 위반(토큰 하드코딩·경계·커밋 규칙), 재현 안 되는 간헐 이슈, 의도적으로 미룬 결함.
 > 형식: `[상태] 증상 → 원인 → 조치(커밋)`. 상태는 `fixed` / `open` / `deferred` / `wontfix` / `flaky`.
 
+## 2026-12-03 — 블로그 읽기 + velog 84편 이전 (PR feat/blog-velog)
+범위: `tools/migrate-velog.mjs` · `apps/web/content/posts` · `apps/web/public/blog/img` · `apps/web/src/blog/*` · `app/blog/**` · `app/sitemap.ts` · `app/robots.ts` · `globals.css`(.blog-prose · --shiki-*) · `tests/setup.ts`.
+
+### qa-verifier 판정
+- 1차 **FAIL** — 차단 1건: `/blog` 정적 HTML 에 글 목록이 없음(글 링크 0개). `useSearchParams` + `<Suspense fallback={null}>` 이면 정적 라우트에서 그 경계 전체가 클라이언트 전용이 된다 → 주소를 `useSyncExternalStore`(서버 스냅샷 = 필터 없음)로 읽게 바꿔 HTML 에 84편 전부가 들어가게 함. 서버 렌더 테스트 추가(`blog-index.test.tsx`).
+- 같이 고친 지적: `.sst/` · `apps/web/.open-next/` gitignore, 상태 업데이터 안의 부수효과 제거(주소가 SSOT), 사이트맵 lastModified = 게시일(velog `updated` 는 내보내기 시각), 마이그레이션 스크립트 `fileURLToPath` · 주석 모순, 본문 CSS font-weight 토큰 변수화.
+- 남긴 nit: 본문 이미지 width/height 없음(크기 정보가 마크다운에 없다 — 이미지 최적화와 함께 다음에), 레이아웃 고정 폭(120px · 220px) 임의값, ⌘K 로 같은 페이지 안에서 `?tag=` 이동 시 필터 미반영(지금 팔레트에 태그 항목 없음).
+
+### 개발 중 발견한 버그 (증상 → 원인 → 조치)
+- [fixed] `/blog` 하이드레이션 실패(React #418) → 같은 글 수의 태그를 `localeCompare` 로 정렬했는데 Node(빌드)와 브라우저의 ICU 로캘 정렬이 달라 순서가 갈림(`회고` ↔ `nextjs`) → 코드 단위 비교 `byCodeUnit` 로 통일(글 정렬도), 테스트 추가.
+- [fixed] 본문 앵커(`#제목`)와 목차가 어긋남 → rehype-sanitize 기본 `clobberPrefix`(user-content-)가 링크만 바꾸고 id 는 그 뒤 rehype-slug 가 접두사 없이 만든다 → 접두사 없이 sanitize(본문 작성자 1인, 댓글은 이 파이프라인 미사용).
+- [fixed] 들여쓴 코드 펜스(`  \`\`\``) 뒤 이미지가 코드로 오인돼 velog CDN 주소로 남음 → 펜스 정규식이 줄 첫머리만 봤다 → 0~3칸 들여쓰기 허용.
+- [fixed] 마크다운 렌더 테스트가 jsdom 에서 `stream is not a function` → 서버 렌더 테스트는 `// @vitest-environment node`, `tests/setup.ts` 폴리필을 `typeof window` 로 감쌈.
+- [fixed] 클라이언트 목록 컴포넌트가 `node:fs` 를 끌어옴 → 순수 필터를 `posts-filter.ts` 로 분리.
+
+### 데이터 정리 (velog 원문의 한계)
+- [wontfix] 본문이 비었거나 테스트 입력뿐인 6편 제외(공백 제외 20자 미만).
+- [wontfix] Notion 임시 S3 이미지 3개는 원본 링크 만료(403) → "원본 이미지 링크가 만료되어…" 문구로 대체(`22-09-30-첫-react-html5-구조-vite`).
+- [note] 숫자뿐인 velog 슬러그 `16` → 제목 기반 `Redux-Thunk`.
+- [note] 고객사 실명 검사(로컬 목록)에 1편 적중 — 고객사가 아니라 직접 참석한 공개 행사 후기라 사용자 확인 후 글 단위 예외(`content.test.ts` LEAK_EXEMPT).
+
+### 커밋에서 제외
+- `apps/web/tsconfig.tsbuildinfo` · `apps/web/next-env.d.ts` · `nx.json`(세션 밖 변경), `.sst/` · `apps/web/.open-next/` · `apps/web/AGENTS.md` · `docs/*.zip`.
+
 ## 2026-11-01 — 랜딩 v2 (Phase 2b) + 후속 다듬기
 
 ### qa-verifier 판정

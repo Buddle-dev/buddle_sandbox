@@ -89,7 +89,10 @@ buddle_sandbox/
 │     ├─ src/shell/              palette-items.ts(⌘K 항목, 순수 함수) · clipboard.ts — 세 라우트 공통. 조립은 app/command-palette.tsx
 │     │  └─ landing.tsx          컴포지션
 │     ├─ src/calendar/           schedule.ts(마스킹된 공개 일정 데이터) · month.ts(월 그리드 · 펼치기 · 통계, 순수 함수) · calendar-view.tsx
-│     └─ tests/setup.ts          jsdom 폴리필
+│     ├─ src/blog/               types(PostSource) · posts(파일 원본 · 요약) · posts-filter(순수, 클라이언트 공용) · render(마크다운 → React, shiki) · blog-index · toc · format
+│     ├─ content/posts/          블로그 글 원본(.md, 84편 — velog 에서 옮김). 에디터를 켜면 Supabase posts 로 넘어간다
+│     ├─ public/blog/img/        글 이미지(velog CDN 에서 복사, 파일명 = URL 해시)
+│     └─ tests/setup.ts          jsdom 폴리필 (window 가 없는 node 환경 테스트도 허용)
 │
 ├─ apps/
 │  └─ web/                       @sandbox/web — Next.js 16 App Router (scope:web type:app)
@@ -107,6 +110,7 @@ buddle_sandbox/
 ├─ docs/archive/velog/          velog 공개 글 90편 원문(.md + index.json) — 블로그 이전의 가져오기 원본 · 백업. `tools/import-velog.mjs` 가 만든다
 └─ tools/
    ├─ import-velog.mjs           velog 공개 글 → docs/archive/velog (멱등)
+   ├─ migrate-velog.mjs          docs/archive/velog → apps/web/content/posts + public/blog/img (일회성 · 멱등)
    └─ capture-landing.mjs        Playwright 캡처(1280/390 × 스크롤 단계) — dev 서버 필요
 ```
 
