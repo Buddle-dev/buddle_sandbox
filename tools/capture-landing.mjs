@@ -2,7 +2,7 @@
  * 랜딩 캡처 — headless Chromium 으로 실제 뷰포트 스크린샷.
  * 사용: node tools/capture-landing.mjs <outDir> [baseUrl]
  * 1280×800 light/dark × 스크롤 0/25/50/75/100, 390×844 light × 0/50/100, 테마 토글 크로스페이드(0.3s/1.2s).
- * dev 서버(:3000)가 떠 있어야 한다. 콘솔 에러 · 가로 스크롤 · backdrop-filter 수 · LazySection 마운트 수를 함께 출력한다.
+ * dev 서버(:3000)가 떠 있어야 한다. 콘솔 에러 · 가로 스크롤 · backdrop-filter 수를 함께 출력한다.
  */
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
@@ -24,7 +24,6 @@ async function metrics(page) {
     scrollW: document.documentElement.scrollWidth,
     vw: innerWidth,
     blurs: [...document.querySelectorAll('*')].filter((e) => getComputedStyle(e).backdropFilter !== 'none').length,
-    mounted: `${document.querySelectorAll('[data-mounted="true"]').length}/${document.querySelectorAll('[data-mounted]').length}`,
     theme: document.documentElement.dataset.theme ?? 'system',
     video: !!document.querySelector('video'),
     canvas: !!document.querySelector('canvas'),

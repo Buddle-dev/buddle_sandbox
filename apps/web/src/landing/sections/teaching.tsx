@@ -8,7 +8,6 @@ import { cn } from '@sandbox/ui/lib/utils';
 import { LANDING } from '../content/landing';
 import { courseFilterStore, useCourseFilter } from '../filter/store';
 import { countLabel, filterCourses, isFiltered, targetsOf } from '../fx/course-filter';
-import { LazySection } from '../observe/lazy-section';
 import { MetaLabel } from './meta-label';
 import { Reveal, Section } from './section';
 
@@ -118,11 +117,11 @@ export function Teaching() {
       }
       className="py-28"
     >
-      <LazySection minHeight={1825} className="flex flex-col gap-8">
+      <div className="flex flex-col gap-8">
         <Reveal index={1} className="flex flex-col gap-8">
           <CourseList />
         </Reveal>
-      </LazySection>
+      </div>
     </Section>
   );
 }

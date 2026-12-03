@@ -3,11 +3,13 @@ import type { Metadata } from 'next';
 import { CalendarView } from '../../src/calendar/calendar-view';
 import { CALENDAR_COPY } from '../../src/calendar/schedule';
 import { LANDING } from '../../src/landing/content/landing';
+import { pageMetadata } from '../../src/seo/metadata';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: '교육 일정',
-  description: '기업 · 기관 AI 교육 참여 일정 (기업 고객사는 업종 · 대상으로만 표기)',
-};
+  description: CALENDAR_COPY.lead,
+  path: '/calendar',
+});
 
 /**
  * 공개 교육 일정(2026-11-27~). 원래 스펙의 초대 로그인 게이트(docs/handoff/blog-calendar SCREENS D)는

@@ -3,7 +3,6 @@
 import * as React from 'react';
 
 import { LANDING } from '../content/landing';
-import { LazySection } from '../observe/lazy-section';
 import { MetaLabel } from './meta-label';
 import { Reveal, Section } from './section';
 
@@ -50,7 +49,7 @@ export function Career() {
   const c = LANDING.career;
   return (
     <Section id="career" title={c.title} className="py-28">
-      <LazySection minHeight={1020} className="flex flex-col gap-12">
+      <div className="flex flex-col gap-12">
         <ol className="flex flex-col border-t border-border-default">
           {c.items.map((it, i) => (
             <CareerRow key={it.period} item={it} index={i} />
@@ -74,7 +73,7 @@ export function Career() {
             </ul>
           </dd>
         </Reveal>
-      </LazySection>
+      </div>
     </Section>
   );
 }

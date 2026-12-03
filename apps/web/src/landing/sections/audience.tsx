@@ -9,7 +9,6 @@ import { LANDING } from '../content/landing';
 import { courseFilterStore, useCourseFilter } from '../filter/store';
 import { barPercent } from '../fx/bars';
 import { courseCountByIndustry } from '../fx/course-filter';
-import { LazySection } from '../observe/lazy-section';
 import { Reveal, Section } from './section';
 
 const ROW = 'grid grid-cols-[minmax(96px,150px)_minmax(0,1fr)_64px] items-center gap-3 py-1.5';
@@ -39,7 +38,7 @@ export function Audience() {
   const filtering = filter.industry !== null;
   return (
     <Section id="audience" title={a.title} lead={`${a.note} ${a.hint}`} layout="split" className="py-28">
-      <LazySection minHeight={450}>
+      <div>
         <Reveal index={1} as="ol" className="flex flex-col">
           {a.bars.map((b, i) => {
             const n = counts.get(b.name);
@@ -73,7 +72,7 @@ export function Audience() {
             );
           })}
         </Reveal>
-      </LazySection>
+      </div>
     </Section>
   );
 }

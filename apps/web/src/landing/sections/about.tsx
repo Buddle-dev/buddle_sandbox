@@ -6,7 +6,6 @@ import { cn } from '@sandbox/ui/lib/utils';
 
 import { LANDING, type Stat } from '../content/landing';
 import { nearestIndex, scrubPoints, sparklinePath, sparklinePoints } from '../fx/sparkline';
-import { LazySection } from '../observe/lazy-section';
 import { useInView } from '../observe/use-in-view';
 import { Reveal, Section } from './section';
 import { easeOutQuart, formatNumber, useCountUp } from './use-count-up';
@@ -139,9 +138,9 @@ function StatsBody() {
 export function About() {
   return (
     <Section id="about" title={LANDING.about.title} className="pt-16 pb-28">
-      <LazySection minHeight={540} className="flex flex-col gap-10">
+      <div className="flex flex-col gap-10">
         <StatsBody />
-      </LazySection>
+      </div>
     </Section>
   );
 }
