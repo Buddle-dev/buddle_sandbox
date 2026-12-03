@@ -25,7 +25,7 @@ describe('isCurrentRoute', () => {
 describe('Masthead — 에디토리얼 헤더', () => {
   it('로고 · 소개 두 줄 · 사이트 메뉴는 이전 헤더와 같은 3개(소개 · 블로그 · 캘린더)', () => {
     render(<Masthead />);
-    expect(screen.getByRole('link', { name: 'buddle' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'Buddle' })).toHaveAttribute('href', '/');
     expect(screen.getByText(LANDING.hero.role)).toBeInTheDocument();
     const nav = screen.getByRole('navigation', { name: '사이트 메뉴' });
     expect(within(nav).getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')])).toEqual([

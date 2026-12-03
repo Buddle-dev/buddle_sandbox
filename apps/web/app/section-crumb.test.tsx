@@ -29,7 +29,7 @@ afterEach(() => {
   for (const id of SECTION_IDS) document.getElementById(id)?.remove();
 });
 
-describe('SectionCrumb — 헤더의 현재 위치(`buddle / 교육 이력`)', () => {
+describe('SectionCrumb — 헤더의 현재 위치(`Buddle / 교육 이력`)', () => {
   it('장식 표시(aria-hidden)이고, 처음과 히어로(top)에서는 숨는다', () => {
     const { container } = render(<SectionCrumb />);
     const crumb = container.querySelector('[data-slot="section-crumb"]')!;

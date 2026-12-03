@@ -21,7 +21,7 @@ export function pageMetadata({
   absoluteTitle = false,
 }: {
   title: string;
-  /** true 면 루트 제목 템플릿(%s · buddle)을 붙이지 않는다 — 홈 */
+  /** true 면 루트 제목 템플릿(%s · Buddle)을 붙이지 않는다 — 홈 */
   absoluteTitle?: boolean;
   description: string;
   path: string;
@@ -66,7 +66,7 @@ export function siteMetadata(env: Env = process.env): Metadata {
     openGraph: { ...OG_BASE, type: 'website', title: SITE.title, description: SITE.description, images: [OG_IMAGE] },
     twitter: { card: 'summary_large_image', title: SITE.title, description: SITE.description, images: [OG_IMAGE] },
     metadataBase: new URL(SITE.url),
-    title: { default: SITE.title, template: '%s · buddle' },
+    title: { default: SITE.title, template: `%s · ${SITE.name}` },
     applicationName: SITE.name,
     authors: [{ name: SITE.author, url: SITE.url }],
     creator: SITE.author,

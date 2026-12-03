@@ -26,6 +26,12 @@ const post = (over: Partial<PostMeta> = {}): PostMeta => ({
 });
 
 describe('site', () => {
+  it('서비스 이름은 Buddle(대문자 B) — 제목 · OG 사이트명 · 제목 템플릿', () => {
+    expect(SITE.name).toBe('Buddle');
+    expect(SITE.title.startsWith('Buddle — ')).toBe(true);
+    expect(siteMetadata({}).title).toEqual({ default: SITE.title, template: '%s · Buddle' });
+  });
+
   it('absolute — 한글 경로를 인코딩한 절대 URL', () => {
     expect(absolute('/blog/이벤트')).toBe('https://buddle.it.kr/blog/%EC%9D%B4%EB%B2%A4%ED%8A%B8');
     expect(absolute('/')).toBe('https://buddle.it.kr/');
@@ -112,7 +118,7 @@ describe('metadata', () => {
     expect(m.alternates?.types).toEqual({ 'application/rss+xml': [{ url: '/rss.xml', title: SITE.blogTitle }] });
   });
 
-  it('pageMetadata — absoluteTitle 이면 제목 템플릿(%s · buddle)을 붙이지 않는다', () => {
+  it('pageMetadata — absoluteTitle 이면 제목 템플릿(%s · Buddle)을 붙이지 않는다', () => {
     expect(pageMetadata({ title: SITE.title, description: 'd', path: '/', absoluteTitle: true }).title).toEqual({ absolute: SITE.title });
   });
 

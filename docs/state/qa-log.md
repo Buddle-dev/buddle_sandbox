@@ -22,6 +22,7 @@
   - [fixed · LOW] RSS `<link>` 미이스케이프 · 제어 문자 → 이스케이프 · 제거(테스트).
   - [fixed · 재확인 중 발견] 404 에 `noindex` 와 루트의 `index, follow` 가 함께 나갔다 → 루트 robots 에서 기본값(index · follow)을 빼고 googleBot 미리보기 지시만 남김.
   - [fixed · LOW] OG 제목 fontWeight 700 이 기본 글꼴에서 무효 → 제거. 캘린더 설명 중복 문자열 → `CALENDAR_COPY.lead`.
+- [fixed · 사용자 요청] 서비스 이름 buddle → **Buddle**. 헤더 로고(CSS `lowercase` 제거 — 문자열만 바꾸면 화면은 그대로 소문자였다) · 제목 템플릿 · OG · RSS · llms.txt · manifest · 푸터. SSOT 는 `shell/site.ts` MASTHEAD.brand → `seo/site.ts` 가 따른다. 도메인 · 계정 id 는 소문자 유지.
 - [open] SSR 본문도 `[data-reveal]` 로 처음엔 opacity 0 — JS 없는 방문자는 빈 섹션을 본다(텍스트 크롤러는 읽는다). 기존 패턴.
 - [open] 7개 섹션이 첫 로드에 모두 하이드레이션 — TBT 증가 가능. Lighthouse 미측정.
 - [open] 학회 후기 글 제목의 고객사 표기(content.test 예외 승인분)가 llms.txt · rss.xml · /blog JSON-LD 에도 나간다. 이미 공개 글이지만 llms.txt 에서 "AI 교육" 요약 바로 아래에 놓여 고객 관계로 오독될 여지 → 사용자 확인 필요.

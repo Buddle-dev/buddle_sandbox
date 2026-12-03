@@ -25,7 +25,7 @@ export function Masthead({ actions }: { actions?: React.ReactNode }) {
   return (
     <div className="mx-auto flex w-full max-w-landing items-start justify-between gap-8 px-4 pt-6 pb-4 medium:px-8 medium:pt-9">
       <div className="flex min-w-0 flex-col gap-2">
-        <Link href="/" className="focus-ring -mx-1 self-start rounded-sm px-1 text-h3 font-bold lowercase text-fg-default">
+        <Link href="/" className="focus-ring -mx-1 self-start rounded-sm px-1 text-h3 font-bold text-fg-default">
           {m.brand}
         </Link>
         <p className="text-body-sm text-fg-muted">
