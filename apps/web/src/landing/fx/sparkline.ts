@@ -81,3 +81,18 @@ export function nearestIndex(ratio: number, n: number): number {
   const r = Math.min(1, Math.max(0, ratio));
   return Math.round(r * (n - 1));
 }
+
+/** 차트 양끝 날짜 — 원래 날짜 문자열의 시작일을 연 · 월까지만 자른다("2026.10.13 ~ 10.22" → "2026.10", "2024" → "2024"). */
+export function axisLabel(date: string): string {
+  return date.split('~')[0].trim().slice(0, 7);
+}
+
+/**
+ * 툴팁 가로 이동 — 점의 가로 비율 r 만큼 툴팁을 자기 폭 기준으로 당긴다(left: r×100%, translateX(−r×100%)).
+ * 툴팁 왼쪽 = r×(차트 폭 − 툴팁 폭) 이라, 툴팁이 차트보다 좁기만 하면 어느 점에서도 차트 안에 있다.
+ * (v4 첫 판의 3단 정렬 start/center/end 는 가운데 점에서 긴 제목이 390 화면 밖으로 잘렸다 — qa 실측)
+ */
+export function tooltipShift(ratio: number): string {
+  const r = Math.min(1, Math.max(0, ratio));
+  return `${r === 0 ? 0 : -Number((r * 100).toFixed(3))}%`;
+}

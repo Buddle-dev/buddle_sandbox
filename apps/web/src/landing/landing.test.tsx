@@ -291,6 +291,31 @@ describe('Landing — 10섹션', () => {
     expect(document.querySelector('#about svg text')).toBeNull();
   });
 
+  it('v4 차트 — 그라데이션 영역 · 과정별 점 · 활성 점이 선택을 따라가고, 툴팁(readout)이 그 점 위에 붙는다', () => {
+    render(<Landing />);
+    const about = document.getElementById('about')!;
+    const slider = screen.getByRole('slider', { name: '과정 시작일 순으로 살펴보기' });
+    expect(about.querySelector('svg [data-slot="spark-area"]')?.getAttribute('d')).toMatch(/Z$/);
+    expect(about.querySelectorAll('[data-slot="spark-dot"]')).toHaveLength(9);
+    const active = about.querySelector<HTMLElement>('[data-slot="spark-active"]')!;
+    const readout = about.querySelector<HTMLElement>('[data-slot="spark-readout"]')!;
+    expect(readout.style.transform).toBe('translate(-100%, -100%)');
+    const lastLeft = readout.style.left;
+    const lastActive = active.style.left;
+    fireEvent.keyDown(slider, { key: 'Home' });
+    expect(readout.style.transform).toBe('translate(0%, -100%)');
+    expect(readout.style.left).toBe('0%');
+    expect(readout.style.left).not.toBe(lastLeft);
+    expect(active.style.left).toBe('0%');
+    expect(active.style.left).not.toBe(lastActive);
+    fireEvent.keyDown(slider, { key: 'ArrowRight' });
+    fireEvent.keyDown(slider, { key: 'ArrowRight' });
+    // 가운데 구간도 비율만큼만 당긴다(가운데 정렬이면 좁은 화면에서 잘렸다 — qa 390 실측)
+    expect(readout.style.transform).toBe('translate(-25%, -100%)');
+    // 양끝 날짜만(값 축 숫자 없음)
+    expect([...about.querySelectorAll('[data-slot="spark-axis"] span')].map((e) => e.textContent)).toEqual(['2024', '2026.10']);
+  });
+
   it('v3 이메일 복사 — 클립보드에 주소를 넣는다', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });

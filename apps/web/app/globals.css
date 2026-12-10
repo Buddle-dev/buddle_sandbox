@@ -209,14 +209,26 @@ html {
   }
 }
 
-/* 스파크라인 — 리빌 시 왼쪽부터 그려진다(pathLength=1) */
+/* 스파크라인 — 리빌 시 왼쪽부터 닦아 내듯 드러난다(clip-path). pathLength 대시는 non-scaling-stroke 와 함께 쓰면 Chrome 이 길이를 잘못 재 선이 끊겼다 */
 .landing-spark {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  transition: stroke-dashoffset 1300ms var(--ease-bs) 200ms;
+  clip-path: inset(-12px 100% -12px -12px);
+  transition: clip-path 1300ms var(--ease-bs) 200ms;
 }
 [data-inview="true"] .landing-spark {
-  stroke-dashoffset: 0;
+  clip-path: inset(-12px -12px -12px -12px);
+}
+/* v4 차트 — 활성 점 · 툴팁은 고른 점으로 미끄러진다(포인터 · 키 구동, 배경 애니메이션 아님) */
+.landing-spark-active {
+  transition:
+    left var(--bs-motion-surface) var(--ease-bs),
+    top var(--bs-motion-surface) var(--ease-bs);
+}
+.landing-spark-tip {
+  transition:
+    opacity 300ms var(--ease-bs) 1300ms,
+    left var(--bs-motion-surface) var(--ease-bs),
+    top var(--bs-motion-surface) var(--ease-bs),
+    transform var(--bs-motion-surface) var(--ease-bs);
 }
 
 /* 멘토링 스택 카드 — transform/opacity 는 JS(fx/stack), 전환만.
@@ -366,8 +378,9 @@ html {
   .landing-stack-card { opacity: 1 !important; }
   .landing-stars, .landing-drift, .landing-caret, .landing-row-in { animation: none; }
   .landing-caret { opacity: 1; }
-  .landing-spark { stroke-dashoffset: 0; transition: none; }
+  .landing-spark { clip-path: none; transition: none; }
   .landing-spark-cursor { opacity: 1; transition: none; }
+  .landing-spark-active, .landing-spark-tip { transition: none; }
   .landing-spot::before { display: none; }
   .landing-hero-video { display: none; }
 }

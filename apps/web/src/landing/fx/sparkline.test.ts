@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { cumulativeByDate, parseHours, sortKey, sparklinePath } from './sparkline';
+import { axisLabel, cumulativeByDate, parseHours, sortKey, sparklinePath, tooltipShift } from './sparkline';
 
 describe('parseHours — content 의 hours 문자열("64h" · "28.5h" · "6h+") → 숫자', () => {
   it('정수 · 소수 · 접미 + 를 모두 숫자로', () => {
@@ -91,3 +91,22 @@ describe('sparklinePoints · scrubPoints · nearestIndex — 스크럽(v3)', () 
   });
 });
 
+
+describe('axisLabel · tooltipShift — 차트 양끝 날짜 · 툴팁 정렬(v4)', () => {
+  it('axisLabel — 시작일의 연 · 월만(원래 날짜 문자열에서 자른다)', () => {
+    expect(axisLabel('2026.10.13 ~ 10.22')).toBe('2026.10');
+    expect(axisLabel('2024')).toBe('2024');
+  });
+  it('tooltipShift — 점 위치 비율만큼 툴팁을 자기 폭 기준으로 당긴다 → 툴팁이 차트보다 좁으면 어느 점에서도 차트 밖으로 나가지 않는다', () => {
+    expect(tooltipShift(0)).toBe('0%');
+    expect(tooltipShift(0.25)).toBe('-25%');
+    expect(tooltipShift(0.625)).toBe('-62.5%');
+    expect(tooltipShift(1)).toBe('-100%');
+    // 차트 폭 358 · 툴팁 폭 320 일 때 툴팁 왼쪽 = 비율×358 − 비율×320 ∈ [0, 38] — 모든 비율에서 안쪽
+    for (const r of [0, 0.125, 0.25, 0.5, 0.625, 0.75, 0.875, 1]) {
+      const left = r * 358 - r * 320;
+      expect(left).toBeGreaterThanOrEqual(0);
+      expect(left + 320).toBeLessThanOrEqual(358);
+    }
+  });
+});
