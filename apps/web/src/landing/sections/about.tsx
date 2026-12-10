@@ -48,7 +48,7 @@ const BASE = H - 2;
 /**
  * 주요 과정 누적 교육 참여 시간 추세 — 값 축 숫자 없음(규칙 5). 추세 · 날짜 · 과정의 원래 값만.
  * v4(2026-12-10): 얇은 검은 선 → 토큰 그라데이션 영역 차트(산업군 막대와 같은 accent → tertiary).
- *   과정마다 점, 고른 점은 후광 + 아래로 가는 가이드, 그 점 위에 유리 툴팁(= readout)이 따라붙는다.
+ *   고른 점 하나만 — 후광 + 아래로 가는 가이드, 그 점 위에 유리 툴팁(= readout)이 따라붙는다.
  *   커서(또는 좌우 화살표 · Home · End)로 고른다. 기본은 가장 최근 점. 누적 합은 높이로만 보여준다.
  *   스크럽은 장식 효과가 아니라 입력 컨트롤(role=slider)이라 규칙 4 의 fine-pointer 한정에서 뺀다 — 터치는 탭으로 고른다.
  */
@@ -133,18 +133,7 @@ function Sparkline() {
         </svg>
 
         <div aria-hidden="true" className="landing-spark-cursor pointer-events-none absolute inset-0">
-          {xy.map(([x, y], i) => (
-            <span
-              key={points[i].key}
-              data-slot="spark-dot"
-              className={cn(
-                'absolute size-2.5 -translate-1/2 rounded-full border-2 border-accent-default bg-bg-page',
-                'transition-opacity duration-[var(--bs-motion-control)] ease-bs motion-reduce:transition-none',
-                i === index && 'opacity-0',
-              )}
-              style={{ left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%` }}
-            />
-          ))}
+          {/* 과정별 점은 두지 않는다 — 선 위에 흩어진 점이 이질적이었다(사용자 피드백). 고른 점 하나만 */}
           <span
             data-slot="spark-active"
             className="landing-spark-active absolute w-0"

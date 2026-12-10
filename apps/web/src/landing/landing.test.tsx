@@ -291,12 +291,13 @@ describe('Landing — 10섹션', () => {
     expect(document.querySelector('#about svg text')).toBeNull();
   });
 
-  it('v4 차트 — 그라데이션 영역 · 과정별 점 · 활성 점이 선택을 따라가고, 툴팁(readout)이 그 점 위에 붙는다', () => {
+  it('v4 차트 — 그라데이션 영역 · 중간 점 없이 매끈한 곡선 · 활성 점이 선택을 따라가고, 툴팁(readout)이 그 점 위에 붙는다', () => {
     render(<Landing />);
     const about = document.getElementById('about')!;
     const slider = screen.getByRole('slider', { name: '과정 시작일 순으로 살펴보기' });
     expect(about.querySelector('svg [data-slot="spark-area"]')?.getAttribute('d')).toMatch(/Z$/);
-    expect(about.querySelectorAll('[data-slot="spark-dot"]')).toHaveLength(9);
+    // 과정별 점은 이질감이 있어 뺐다(사용자 피드백) — 고른 점 하나만 보인다
+    expect(about.querySelectorAll('[data-slot="spark-dot"]')).toHaveLength(0);
     const active = about.querySelector<HTMLElement>('[data-slot="spark-active"]')!;
     const readout = about.querySelector<HTMLElement>('[data-slot="spark-readout"]')!;
     expect(readout.style.transform).toBe('translate(-100%, -100%)');

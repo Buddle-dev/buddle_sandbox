@@ -40,7 +40,48 @@ describe('cumulativeByDate — 시작일 순 누적 시간', () => {
   });
 });
 
-describe('sparklinePath — viewBox 1000×200 큐빅 경로(slash 식 1/3 제어점)', () => {
+describe('sparklinePath — viewBox 1000×200 단조 큐빅(Fritsch–Carlson) 곡선', () => {
+  const ctrl = (d: string) =>
+    [...d.matchAll(/C([\d.-]+),([\d.-]+) ([\d.-]+),([\d.-]+) ([\d.-]+),([\d.-]+)/g)].map((m) => m.slice(1).map(Number));
+  it('가운데 점에서 꺾이지 않는다 — 들어오는 접선과 나가는 접선이 한 직선(기울기 연속)', () => {
+    const segs = ctrl(sparklinePath([0, 10, 40, 60], 1000, 200, 8));
+    for (let i = 0; i < segs.length - 1; i++) {
+      const [, , c2x, c2y, px, py] = segs[i];
+      const [n1x, n1y] = segs[i + 1];
+      const inSlope = (py - c2y) / (px - c2x);
+      const outSlope = (n1y - py) / (n1x - px);
+      expect(inSlope).toBeCloseTo(outSlope, 3); // 경로 문자열이 소수 둘째 자리로 반올림된다
+      // 1/3 수평 제어점(v4 첫 판)은 점마다 기울기 0 이라 계단처럼 보였다
+      expect(Math.abs(inSlope)).toBeGreaterThan(0);
+    }
+  });
+  it('값이 내려가는 지점(꺾이는 점)에서도 넘치지 않는다 — 기울기 부호가 바뀌면 접선 0', () => {
+    const pts = [0, 50, 10, 60, 0];
+    const segs = ctrl(sparklinePath(pts, 1000, 200, 8));
+    let prevY = 192;
+    for (const [, c1y, , c2y, , y] of segs) {
+      const lo = Math.min(prevY, y) - 1e-6;
+      const hi = Math.max(prevY, y) + 1e-6;
+      for (const c of [c1y, c2y]) {
+        expect(c).toBeGreaterThanOrEqual(lo);
+        expect(c).toBeLessThanOrEqual(hi);
+      }
+      prevY = y;
+    }
+  });
+  it('누적값이라 넘침이 없다 — 제어점 y 가 이웃한 두 점 사이에 머문다(단조 보존)', () => {
+    const segs = ctrl(sparklinePath([0, 2, 50, 52, 53, 90], 1000, 200, 8));
+    let prevY = 192;
+    for (const [, c1y, , c2y, , y] of segs) {
+      const lo = Math.min(prevY, y) - 1e-6;
+      const hi = Math.max(prevY, y) + 1e-6;
+      expect(c1y).toBeGreaterThanOrEqual(lo);
+      expect(c1y).toBeLessThanOrEqual(hi);
+      expect(c2y).toBeGreaterThanOrEqual(lo);
+      expect(c2y).toBeLessThanOrEqual(hi);
+      prevY = y;
+    }
+  });
   it('M 으로 시작하고 점 수 − 1 개의 C 세그먼트', () => {
     const d = sparklinePath([0, 10, 30, 60]);
     expect(d.startsWith('M')).toBe(true);
