@@ -4,6 +4,26 @@
 > 기록 대상: qa-verifier 지적 사항, 개발 중 스스로 발견한 버그, 컨벤션 위반(토큰 하드코딩·경계·커밋 규칙), 재현 안 되는 간헐 이슈, 의도적으로 미룬 결함.
 > 형식: `[상태] 증상 → 원인 → 조치(커밋)`. 상태는 `fixed` / `open` / `deferred` / `wontfix` / `flaky`.
 
+## 2026-12-11 — 3D 히어로(행성) 제거 (PR feat/remove-hero-3d)
+범위: `src/landing/three/*` 삭제 · `fx/theme-mix` 삭제 · `sections/hero.tsx` 캔버스 열 제거(히어로는 한 열) · `three` · `@react-three/fiber` · `@react-three/drei` · `@types/three` 의존성 제거 · next.config optimizePackageImports 정리 · apps/web/CLAUDE.md 규칙 2 · 4 · 6 · structure.md 갱신.
+
+### 사용자 요청
+- 히어로 3D 행성 애니메이션에서 에러가 난다 → 고치지 말고 3D 를 통째로 빼고 머지까지.
+
+### 개발 중 발견
+- [wontfix] 에러 원인은 따로 추적하지 않았다 — 기능을 통째로 지워 재현 대상이 사라졌다. 다시 들인다면 원인부터 재현할 것.
+- [fixed] 캔버스 열을 빼면 expanded 2열 그리드 오른쪽이 빈다 → `expanded:grid-cols-*` 제거, 히어로 글은 왼쪽 한 열 + 뒤 영상 배경. 1280 실측: canvas 0개 · 가로 스크롤 0 · 콘솔 에러 0.
+- [fixed · qa MEDIUM] 쓰이지 않던 직접 의존성 `maath`(three 헬퍼)가 peer 로 three · @types/three 를 계속 lock 에 끌고 왔다 → `maath` 도 제거, lock 에서 three 0건.
+- [fixed · qa LOW] landing-v2 handoff README 에 3D 폐기 메모. 히어로 래퍼의 grid · gap 은 자식 하나라 무의미하지만 세로 가운데 정렬에 쓰여 그대로 둔다.
+- CSP `img-src` / `worker-src` 의 `blob:` 은 유지(에디터 이미지 미리보기 등) — 주석만 고쳤다.
+
+### qa-verifier 판정
+- **PASS**(HIGH 0 · MEDIUM 1 · LOW 3) — MEDIUM · LOW 처리는 위.
+
+### 테스트
+- landing.test: 캔버스 모킹 삭제, expanded · compact 모두 "#top 에 canvas 없음 + 영상 있음" 으로 바꿨다. theme-mix 단위 테스트는 대상과 함께 삭제.
+- `nx run-many -t lint typecheck test -p web` 통과(244), `nx build web` 통과.
+
 ## 2026-12-10 — 랜딩 숫자 차트 v4 (PR feat/landing-chart)
 범위: `src/landing/sections/about.tsx` Sparkline · `fx/sparkline.ts`(axisLabel · tooltipShift) · `globals.css` .landing-spark*.
 

@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LANDING } from './content/landing';
 import { Landing } from './landing';
 
-vi.mock('./three/hero-canvas', () => ({ HeroCanvas: () => null }));
 vi.mock('./scroll/scroll-driver', () => ({ ScrollDriver: () => null }));
 
 // 브라우저처럼 IntersectionObserver 가 있는 환경 — 폴백(즉시 렌더)에 기대지 않는다

@@ -11,8 +11,6 @@
   },
   "dependencies": {
     "@floating-ui/dom": "^1.8.0",
-    "@react-three/drei": "^10.7.9",
-    "@react-three/fiber": "^9.8.2",
     "@sandbox/schema": "*",
     "@sandbox/ui": "*",
     "@shikijs/rehype": "^4.6.0",
@@ -32,7 +30,6 @@
     "hast-util-to-string": "^3.0.1",
     "idb-keyval": "^6.3.0",
     "lowlight": "^3.3.0",
-    "maath": "^0.10.8",
     "next": "^16.4.6",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
@@ -44,7 +41,6 @@
     "remark-rehype": "^11.1.2",
     "server-only": "^0.0.1",
     "shiki": "^4.6.0",
-    "three": "^0.186.1",
     "unified": "^11.0.5",
     "unist-util-visit": "^5.2.0"
   },
