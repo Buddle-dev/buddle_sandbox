@@ -55,6 +55,63 @@
 - [open] 학회 후기 글 제목의 고객사 표기(content.test 예외 승인분)가 llms.txt · rss.xml · /blog JSON-LD 에도 나간다. 이미 공개 글이지만 llms.txt 에서 "AI 교육" 요약 바로 아래에 놓여 고객 관계로 오독될 여지 → 사용자 확인 필요.
 - [open] velog 원문이 살아 있어 중복 콘텐츠 — `isBasedOn` 은 canonical 신호가 아니다. velog 쪽에 이전 안내 · 링크를 남기거나 비공개로.
 - [deferred] 검색 엔진 등록(Google Search Console · 네이버 서치어드바이저 · Bing)은 사용자 계정 작업 — 소유 확인 값은 env `GOOGLE_SITE_VERIFICATION` · `NAVER_SITE_VERIFICATION` · `BING_SITE_VERIFICATION`.
+## 2026-12-03 — Supabase 연동 + 익명 댓글 (PR feat/supabase-comments)
+범위: `supabase/`(config · migration · pgTAP) · `packages/schema`(신규) · `apps/web/src/blog/comments/*` · `app/api/**` · `apps/web/vercel.json`(health cron) · `next.config.ts` · 글 상세 페이지 · 루트 devDependency `supabase` CLI.
+
+### qa-verifier 판정
+- 1차 **FAIL**. 아래를 모두 고치고 다시 받았다.
+  - [fixed] HIGH: 동시 요청으로 레이트리밋 · 잠금을 넘는다.
+    - 실측: 같은 ip 로 동시 create 10개가 10개 모두 통과했다. 틀린 비밀번호 12개 동시 요청도 12개 모두 대조됐다.
+    - 원인: READ COMMITTED 에서 「세고 → 쓰기」 사이에 다른 요청이 끼어든다.
+    - 조치: RPC 첫 줄에서 ip 해시 advisory xact lock, 댓글 · 부모 행 `for update`, 댓글당 10회 잠금도 추가.
+    - 통합 테스트로 고정: 8개 동시 → 정확히 3개, 10개 동시 → 대조 5회 후 잠금.
+  - [fixed] HIGH: `service_role` 이 `comments_public` 뷰로 원본을 UPDATE · DELETE 할 수 있었다.
+    - 원인: 자동 갱신 뷰 + Supabase 기본 권한(arwd…). revoke 대상에서 service_role 을 빠뜨렸다.
+    - 조치: 회수 후 select 만 준다. pgTAP 에 쓰기 권한 검사를 추가했다.
+  - [fixed] HIGH: pgTAP 가 테이블 전체를 세서, 로컬 DB 에 개발 데이터가 있으면 실패했다. 통합 테스트도 고정 ip 를 써서 두 번째 실행부터 실패했다.
+    - 조치: 트랜잭션 안에서 비우고 post-a 로 한정. 통합 테스트는 실행마다 다른 ip.
+  - [fixed] HIGH(이전 PR 결함): `web:test` 가 nx 병렬 부하에서 출력 없이 가끔 실패했다(10회 중 2회). 2026-12-03 에디터 절의 [flaky] 항목이 이것이다.
+    - 원인: 에디터 테스트가 `new Editor` 를 파괴하지 않아, ProseMirror DOMObserver 타이머가 jsdom 이 내려간 뒤 `document is not defined` 를 던졌다. 테스트 밖 오류라 실패 처리되는데, @nx/vitest 가 reporters 미설정이면 요약을 감춰 이유가 보이지 않았다.
+    - 조치: afterEach 에서 destroy, 모든 vite config 에 `reporters: ['default']`. 이후 5/5 green.
+  - [fixed] MEDIUM: zod 가 어느 package.json 에도 없었다(eslint 플러그인 경유로만 설치) → `packages/schema` dependencies 에 넣었다.
+  - [fixed] MEDIUM: ip 를 x-forwarded-for 첫 값에서 읽어 `next start` 직접 노출이면 위조할 수 있었다 → 플랫폼 신뢰 헤더(x-vercel-forwarded-for · cf-connecting-ip · x-real-ip)를 먼저 본다. 호스트를 옮기면 그 플랫폼 헤더를 추가한다.
+  - [fixed] MEDIUM: text/plain 폼 POST 가 통했다(교차 사이트 요청으로 방문자 ip 를 써서 스팸 · 잠금 유발 가능) → JSON 이 아니면 415, `Sec-Fetch-Site: cross-site` 면 403.
+  - [fixed] LOW:
+    - 형제 답글 동시 삭제 때 부모 정리가 엇갈렸다.
+    - bcrypt 72바이트 한계를 글자 수로 쟀다 → 바이트로.
+    - zod 와 SQL 의 길이 기준(UTF-16 · 코드 포인트)이 달랐다 → 맞췄다.
+    - 잘못된 퍼센트 인코딩 slug 가 500 이었다 → 404.
+    - 지운 댓글의 닉네임이 JSON 에 남았다 → 감춘다.
+    - zod 영어 기본 문구가 노출됐다 → 감춘다.
+    - 내부 함수가 service_role 에 노출됐다 → 회수했다.
+    - 개발 우회 플래그로 모든 댓글에 「작성자」 배지가 붙었다 → `isOwnerSession()` 으로 바꿨다.
+
+- 2차 **PASS**. 경쟁 조건은 실측했다: 동시 create 10개 → 3개만, 15개 ip 로 한 댓글 두드리기 → 10회 후 잠금, 형제 답글 동시 삭제 → 부모 정리. nx 루프 14회 무실패.
+  - [fixed] 남은 지적: 「남은 시도」가 ip 기준만 셌다 → ip · 댓글 기준 중 작은 값. slug 를 Next 가 이미 풀어 준 뒤 한 번 더 풀었다 → 실패하면 받은 그대로.
+  - [open] 잘못된 퍼센트 인코딩 경로는 Next 가 핸들러 전에 500 을 낸다(`/blog/%E0%A4%A` 도 같다). 프레임워크 동작이라 두고, 실제 slug 에는 `%` 가 없다.
+  - [open] 신뢰 ip 헤더 순서가 고정이다(Vercel 기준). Cloudflare · AWS 로 옮기면 그 플랫폼 헤더 하나만 믿게 바꾼다 — 배포 재검토(architecture.md §1) 때 같이.
+  - [wontfix] 댓글당 10회 잠금은 누구나 한 댓글을 10분 동안 수정 · 삭제 못 하게 만들 수 있다. 무차별 대입 방어와 맞바꾼 것이다.
+
+### 개발 중 발견
+- [fixed] 설계: 틀린 비밀번호에서 예외를 던지면 실패 기록 insert 까지 롤백돼 5회 잠금이 영영 걸리지 않는다. 수정 · 삭제 RPC 는 예외 대신 상태 jsonb 를 돌려주게 설계를 바꿨다(테스트를 쓰다 발견).
+- [fixed] 통합 테스트가 건너뛰기 상태에서도 클라이언트를 만들다 "supabaseUrl is required" 를 찍었다 → env 가 있을 때만 만든다.
+- [fixed] `bg-danger-soft` 토큰이 없었다(STATES.md 에만 있는 이름) → `border-danger-default` + `bg-bg-subtle`.
+- [wontfix] Supabase CLI 3 이 "새 실험적 로컬 스택" 전환을 권했다. 기본 스택을 유지한다.
+
+### 결정
+- 댓글은 `post_slug` 로 글과 묶는다. 글 원본이 아직 .md(SSG)라서다. 글을 DB 로 옮길 때 `post_id` FK 로 바꾼다.
+- 브라우저는 Supabase 를 부르지 않는다. Route Handler 만 secret key 로 RPC · 뷰를 쓴다. anon · authenticated 권한은 0 이다.
+- 글 페이지는 정적이라 「댓글 켜짐」을 빌드 때 판정한다 → env 를 넣은 뒤 재배포해야 켜진다(supabase/README.md).
+
+### 검증
+- pgTAP 31개: 깨끗한 DB · 더러운 DB 모두 PASS(2회).
+- 통합 4개(실제 로컬 Supabase): 2회 PASS.
+- 단위: web 226 · ui 172 · schema 9 · tokens 146.
+- prod 빌드 + 로컬 DB 에서 브라우저로 확인:
+  - 댓글 · 답글 작성
+  - 틀린 비밀번호 → 「남은 시도 4/5」
+  - 답글 있는 댓글 삭제 → 「삭제된 댓글이에요.」 자리만 남음
+- env 없는 빌드: 모든 API 503, 글 아래 「댓글은 곧 열려요」, API 호출 없음.
 
 ## 2026-12-03 — 노션식 에디터, 꺼 둔 상태 (PR feat/blog-editor)
 범위: `apps/web/src/blog/editor/*` · `app/write/[[...id]]` · `packages/ui` Select(신규) · `globals.css`(.blog-editor) · Tiptap 3 의존성.
@@ -80,7 +137,7 @@
   - 원인: Tiptap `focus()` 가 requestAnimationFrame 안에서 돈다. 숨겨진 탭은 rAF 가 멈춘다.
   - 보이는 탭에서는 정상이다(포커스 로그로 확인). 코드 결함이 아니다.
 - [fixed] 드래그 핸들 공식 확장(`@tiptap/extension-drag-handle-react`)이 yjs 협업 peer 를 끌고 왔다 → 지우고 블록 핸들을 직접 만들었다.
-- [flaky] `nx run-many -t lint test typecheck` 가 한 번 "Failed tasks" 로 끝났다. 캐시 없이 다시 돌리면 2회 모두 green 이었고, 어느 태스크였는지는 출력이 잘려 확인하지 못했다. editor-app 테스트의 실제 시간 대기(1s)가 부하에서 흔들릴 수 있다 — 다시 나오면 가짜 타이머로 바꾼다.
+- [fixed → 2026-12-03 Supabase 절] `nx run-many -t lint test typecheck` 가 한 번 "Failed tasks" 로 끝났다. 캐시 없이 다시 돌리면 2회 모두 green 이었고, 어느 태스크였는지는 출력이 잘려 확인하지 못했다. editor-app 테스트의 실제 시간 대기(1s)가 부하에서 흔들릴 수 있다 — 다시 나오면 가짜 타이머로 바꾼다.
 
 ### 검증
 - dev(우회 플래그, 1440px)에서 확인한 것:

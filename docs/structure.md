@@ -49,6 +49,10 @@ buddle_sandbox/
 │        └─ design/              Profile.dc.html (참고용, 코드 복사 금지)
 │
 ├─ packages/                     공용 패키지 (@sandbox/*)
+│  ├─ schema/                    @sandbox/schema — 브라우저 ↔ 서버 계약(zod). 댓글 입력 · 응답 · 오류 코드 · threadComments (scope:shared type:util)
+│  │  ├─ CLAUDE.md · project.json · package.json · tsconfig.json · vite.config.ts
+│  │  ├─ src/comment.ts · index.ts
+│  │  └─ tests/comment.test.ts
 │  ├─ tokens/                    @sandbox/tokens — design.md → CSS 변수 + Tailwind @theme (scope:shared type:util)
 │  │  ├─ CLAUDE.md · README.md · project.json · package.json · tsconfig.json · vite.config.ts
 │  │  ├─ src/
@@ -93,6 +97,7 @@ buddle_sandbox/
 │     ├─ src/calendar/           schedule.ts(마스킹된 공개 일정 데이터) · month.ts(월 그리드 · 펼치기 · 통계, 순수 함수) · calendar-view.tsx
 │     ├─ src/blog/               types(PostSource) · posts(파일 원본 · 요약) · posts-filter(순수, 클라이언트 공용) · render(마크다운 → React, shiki) · blog-index · toc · format
 │     │  └─ editor/            노션식 에디터(꺼 둠, /write 전용 동적 import): access · can-write(server-only) · draft · autosave · store(IndexedDB) · templates · extensions · slash-items · slash-command · block-ops · block-handle · bubble-toolbar · property-panel · editor-app · editor-loader
+│     │  └─ comments/          익명 댓글: service(검증 → DB → HTTP) · config(env 게이트) · supabase-db(server-only) · server(라우트 조립) · api · comments-section(UI)
 │     ├─ content/posts/          블로그 글 원본(.md, 84편 — velog 에서 옮김). 에디터를 켜면 Supabase posts 로 넘어간다
 │     ├─ public/blog/img/        글 이미지(velog CDN 에서 복사, 파일명 = URL 해시)
 │     └─ tests/setup.ts          jsdom 폴리필 (window 가 없는 node 환경 테스트도 허용)
@@ -123,9 +128,9 @@ buddle_sandbox/
 |---|---|---|
 | `apps/web/` (생성됨) | 랜딩 `/` + 블로그 `/blog` + 캘린더 `/calendar`. Step 2~5 에서 `lib/supabase/`, `template.tsx` 추가 | `scope:web` `type:app` |
 | `apps/web-e2e/` | Playwright | `scope:web` `type:app` |
-| `packages/schema/` | zod 스키마 (프론트/서버 공유) | `scope:shared` `type:util` |
+| `packages/schema/` (생성됨, 2026-12-03) | zod 스키마 (프론트/서버 공유). 지금은 댓글 계약 | `scope:shared` `type:util` |
 | `packages/utils/` | 순수 유틸 | `scope:shared` `type:util` |
-| `supabase/` | 루트. `migrations/*.sql` `seed.sql` `config.toml` — 로컬 Supabase CLI | (Nx 프로젝트 아님) |
+| `supabase/` (생성됨, 2026-12-03) | 루트. `migrations/*.sql` · `tests/*.test.sql`(pgTAP) · `config.jsonc` · README(운영 켜는 절차). CLI 는 루트 devDependency `supabase` | (Nx 프로젝트 아님) |
 | `tools/` (생성됨) | 스크립트(캡처 등), 추후 Nx generators | — |
 
 ## 추적하지 않는 것

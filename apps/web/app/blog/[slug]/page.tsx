@@ -5,6 +5,8 @@ import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 
 import { Badge } from '@sandbox/ui/components/badge';
 
+import { CommentsSection } from '../../../src/blog/comments/comments-section';
+import { commentsConfig } from '../../../src/blog/comments/config';
 import { formatDate } from '../../../src/blog/format';
 import { adjacent, posts } from '../../../src/blog/posts';
 import { renderMarkdown } from '../../../src/blog/render';
@@ -131,6 +133,8 @@ export default async function PostPage({ params }: Props) {
             {newer && <Neighbour label="다음 글" title={newer.title} slug={newer.slug} alignEnd />}
           </nav>
         </footer>
+        {/* 정적 페이지라 env 는 빌드 때 읽는다 — Supabase env 를 넣은 뒤 재배포하면 켜진다 */}
+        <CommentsSection slug={post.slug} enabled={commentsConfig() !== null} />
       </article>
 
       {toc.length > 1 && (
