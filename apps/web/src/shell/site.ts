@@ -5,7 +5,7 @@ import { LANDING } from '../landing/content/landing';
  * 메뉴는 이전 헤더와 같은 3개(소개 · 블로그 · 캘린더) — 2026-11-16 사용자 결정(배치만 에디토리얼, 메뉴 구성은 롤백).
  */
 export const MASTHEAD = {
-  brand: 'buddle',
+  brand: 'Buddle',
   /** 역할 표기 규칙(apps/web 규칙 5): 메인 강사로 읽히지 않게 */
   tagline: [LANDING.hero.role, '기업 · 기관 AI 교육의 기술 강사이자 멘토'],
   links: [

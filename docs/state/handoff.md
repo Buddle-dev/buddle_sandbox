@@ -74,7 +74,7 @@ qa-verifier 판정: **PASS** (2026-11-08) — affected lint/test/typecheck(web·
 
 ### 사용자 추가 요구 2개
 - **히어로 배경 영상**: 캔버스 아트보드 D 의 12초 루프 MP4(2.0MB)·포스터(1280×720)를 아티팩트 에셋에서 내려받아 `apps/web/public/hero/glaze-loop.mp4` · `glaze-poster.jpg`. 섹션 전체 cover, 아래 40% 마스크, 좌측 흰 막(bg/page 78→45→0%), reduced-motion 은 포스터만. 다크는 어두운 막(92→80→68%)으로 톤만 맞춤(시안 D 는 라이트만 있었음 — 결정).
-- **뷰포인트 감지 → 다음 컴포넌트 렌더**: `observe/lazy-section.tsx`. about~feedback 7개 섹션 본문을 IO(rootMargin 아래 40%) 교차 때 마운트, 그 전엔 `min-height` 자리표시(CLS 방지). SSR HTML 에는 섹션 제목만 내려가고 본문은 클라이언트가 채운다 — 검색 노출이 필요해지면 `LazySection` 을 `content-visibility` 로 바꾸는 선택지 기록.
+- **뷰포인트 감지 → 다음 컴포넌트 렌더**: `observe/lazy-section.tsx`. about~feedback 7개 섹션 본문을 IO(rootMargin 아래 40%) 교차 때 마운트, 그 전엔 `min-height` 자리표시(CLS 방지). SSR HTML 에는 섹션 제목만 내려가고 본문은 클라이언트가 채운다 — 검색 노출이 필요해지면 `LazySection` 을 `content-visibility` 로 바꾸는 선택지 기록. → **2026-12-03 폐기**: 본문을 SSR 에 싣는다(검색 · GEO, PR feat/seo-geo).
 
 ### 한 것
 - **packages/ui**: `ThemeToggle`(44px 아이콘 버튼, 라벨이 다음 상태) + `useThemeMode`(useSyncExternalStore · `html[data-theme]` · localStorage `bs-theme` · 시스템 추종 · 다른 탭 storage). next-themes 없음. 테스트 8개.
@@ -100,7 +100,7 @@ qa-verifier 판정: **PASS** (2026-11-08) — affected lint/test/typecheck(web·
 
 ### 의도적으로 미룬 것
 - 미디엄 이상 backdrop-filter 21개(유리 카드) — 성능 측정 후 `glass-base-flat` 로 낮출지.
-- LazySection 으로 가려진 본문의 검색 노출(현재 제목만 SSR). Lighthouse · 실기기 60fps · Playwright E2E.
+- ~~LazySection 으로 가려진 본문의 검색 노출~~(2026-12-03 해결). Lighthouse · 실기기 60fps · Playwright E2E.
 - 덱 키보드 조작(←/→ 로 카드 이동)은 네이티브 스크롤에 맡김(포커스 가능).
 - `window.__heroState`(dev 전용) · `data-canvas-inview` 진단 속성은 남겨 둠.
 

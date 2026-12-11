@@ -33,7 +33,7 @@ export const NAV_SECTIONS: Array<{ id: SectionId; label: string }> = [
   { id: 'contact', label: '문의' },
 ];
 
-/** 헤더의 현재 위치 표시(`buddle / 교육 이력`)용 — 섹션 10개 전부. top 은 표시하지 않는다. */
+/** 헤더의 현재 위치 표시(`Buddle / 교육 이력`)용 — 섹션 10개 전부. top 은 표시하지 않는다. */
 export const SECTION_LABELS: Record<SectionId, string | null> = {
   top: null,
   about: '소개',
@@ -274,7 +274,7 @@ export const LANDING = {
     ],
   },
 
-  footer: 'buddle · 공개용 프로필 — 고객사 실명과 증빙 자료는 제출용 이력서에 따로 적습니다.',
+  footer: 'Buddle · 공개용 프로필 — 고객사 실명과 증빙 자료는 제출용 이력서에 따로 적습니다.',
 } as const;
 
 export type Landing = typeof LANDING;

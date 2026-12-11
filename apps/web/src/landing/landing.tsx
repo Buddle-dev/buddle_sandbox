@@ -19,7 +19,7 @@ import { Teaching } from './sections/teaching';
 
 /**
  * 랜딩 v3 — 히어로(영상 배경 + 우측 3D) → 인트로 문장(섹션 아님) → 섹션 9개. 섹션마다 배치 · 등장이 다르다(카드 그리드 반복 없음).
- * 스크롤은 네이티브(ScrollDriver 가 스토어에만 씀), 섹션 본문은 LazySection 이 뷰포트 접근 시 마운트,
+ * 스크롤은 네이티브(ScrollDriver 가 스토어에만 씀), 섹션 본문은 서버 HTML 에 함께 실린다(크롤러 · GEO, 2026-12-03 — 지연 마운트 폐기),
  * 리빌은 IO + CSS. 진행 막대(TopBar 아래 2px)와 우측 섹션 점은 AppShell 내비를 대체하지 않는다.
  */
 export function Landing() {

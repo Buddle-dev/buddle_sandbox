@@ -3,14 +3,12 @@ import type { Metadata, Viewport } from 'next';
 import { AmbientBackground } from '@sandbox/ui/components/ambient-background';
 import { Toaster } from '@sandbox/ui/components/toast';
 
+import { siteMetadata } from '../src/seo/metadata';
 import { Shell } from './shell';
 import './globals.css';
 
-export const metadata: Metadata = {
-  title: { default: 'buddle — 이상원', template: '%s · buddle' },
-  description: 'Frontend Developer · AX Instructor. 기업·기관 AI 교육 기술 강사(실습 지도 · 멘토링), 해커톤 TA.',
-  metadataBase: new URL('https://buddle.it.kr'),
-};
+/** canonical · OG · 트위터 · robots · RSS · 검색 엔진 소유 확인(env) — 정의는 src/seo/metadata.ts */
+export const metadata: Metadata = siteMetadata();
 
 export const viewport: Viewport = {
   width: 'device-width',

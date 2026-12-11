@@ -6,7 +6,7 @@ import { SECTION_IDS, SECTION_LABELS } from '../src/landing/content/landing';
 import { useActiveSection } from '../src/landing/observe/section-indicator';
 
 /**
- * 헤더의 현재 위치 — `buddle / 교육 이력`. 랜딩에서만, 히어로를 지난 뒤에 나타난다.
+ * 헤더의 현재 위치 — `Buddle / 교육 이력`. 랜딩에서만, 히어로를 지난 뒤에 나타난다.
  * slash.page 의 `/` 모티프 + "지금 어디를 보고 있는지"를 헤더가 말해 준다(우측 섹션 점과 같은 IO 를 쓴다).
  * 읽기 전용 표시라 스크린리더에는 알리지 않는다(섹션 제목이 이미 landmark 이름이다).
  */

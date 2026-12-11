@@ -4,6 +4,31 @@
 > 기록 대상: qa-verifier 지적 사항, 개발 중 스스로 발견한 버그, 컨벤션 위반(토큰 하드코딩·경계·커밋 규칙), 재현 안 되는 간헐 이슈, 의도적으로 미룬 결함.
 > 형식: `[상태] 증상 → 원인 → 조치(커밋)`. 상태는 `fixed` / `open` / `deferred` / `wontfix` / `flaky`.
 
+## 2026-12-03 — 검색 · GEO 최적화 (PR feat/seo-geo)
+범위: `apps/web/src/seo/*`(신규) · `app/{robots,sitemap,manifest}.ts` · `app/rss.xml` · `app/llms.txt` · `app/og.png` · 루트 레이아웃 · 홈 · 블로그 · 캘린더 메타 · 랜딩 LazySection 폐기.
+
+### 발견 (라이브 buddle.it.kr 실측)
+- [fixed] 랜딩 HTML 에 섹션 본문이 없었다(보이는 글 1,336자, 제목만) → `LazySection` 이 SSR 에서 min-height 자리표시만 내리고 IO 교차 때 마운트 → JS 를 돌리지 않는 크롤러(네이버 Yeti · Bing · AI 수집기)는 빈 페이지를 봤다 → 컴포넌트 폐기, 본문 SSR(4,907자). 회귀 테스트 `landing-ssr.test.tsx`(섹션마다 header 밖 글이 있는지).
+- [fixed] JSON-LD 0개 → 홈 Person · WebSite, 블로그 Blog · BreadcrumbList, 글 BlogPosting · BreadcrumbList. 값은 랜딩 content · frontmatter 에서만.
+- [fixed] 홈 · 캘린더에 canonical · OG 없음, 사이트 기본 OG 이미지 없음 → `pageMetadata` + `/og.png`(토큰 색, 라틴 글꼴만).
+- [fixed] velog 글의 `article:modified_time` 이 내보내기 시각(2026-11-06) → `postModified` 가 게시일을 쓴다.
+- [fixed · 자체] `token-colors` 가 cwd=apps/web 을 가정 → nx(cwd=저장소 루트)에서 ENOENT → 위로 올라가며 찾는다.
+
+### qa-verifier 판정
+- **PASS**(MEDIUM 2 · LOW 9). 고친 것:
+  - [fixed · MEDIUM] 루트 레이아웃이 canonical · og:url 을 `/` 로 내려, 메타를 빠뜨린 페이지(404 포함)가 홈의 중복으로 선언됐다 → 루트에서 빼고 홈 page 가 직접 선언.
+  - [fixed · MEDIUM] RSS 자동 발견 링크가 홈에만 있었다 — Next 는 하위 `alternates` 가 상위 것을 통째로 대체 → `pageMetadata` 가 매번 넣는다.
+  - [fixed · LOW] SSR 테스트가 제목과 달리 일부 섹션만 확인 → 섹션마다 검사.
+  - [fixed · LOW] RSS `<link>` 미이스케이프 · 제어 문자 → 이스케이프 · 제거(테스트).
+  - [fixed · 재확인 중 발견] 404 에 `noindex` 와 루트의 `index, follow` 가 함께 나갔다 → 루트 robots 에서 기본값(index · follow)을 빼고 googleBot 미리보기 지시만 남김.
+  - [fixed · LOW] OG 제목 fontWeight 700 이 기본 글꼴에서 무효 → 제거. 캘린더 설명 중복 문자열 → `CALENDAR_COPY.lead`.
+- [fixed · 사용자 요청] 서비스 이름 buddle → **Buddle**. 헤더 로고(CSS `lowercase` 제거 — 문자열만 바꾸면 화면은 그대로 소문자였다) · 제목 템플릿 · OG · RSS · llms.txt · manifest · 푸터. SSOT 는 `shell/site.ts` MASTHEAD.brand → `seo/site.ts` 가 따른다. 도메인 · 계정 id 는 소문자 유지.
+- [open] SSR 본문도 `[data-reveal]` 로 처음엔 opacity 0 — JS 없는 방문자는 빈 섹션을 본다(텍스트 크롤러는 읽는다). 기존 패턴.
+- [open] 7개 섹션이 첫 로드에 모두 하이드레이션 — TBT 증가 가능. Lighthouse 미측정.
+- [open] 학회 후기 글 제목의 고객사 표기(content.test 예외 승인분)가 llms.txt · rss.xml · /blog JSON-LD 에도 나간다. 이미 공개 글이지만 llms.txt 에서 "AI 교육" 요약 바로 아래에 놓여 고객 관계로 오독될 여지 → 사용자 확인 필요.
+- [open] velog 원문이 살아 있어 중복 콘텐츠 — `isBasedOn` 은 canonical 신호가 아니다. velog 쪽에 이전 안내 · 링크를 남기거나 비공개로.
+- [deferred] 검색 엔진 등록(Google Search Console · 네이버 서치어드바이저 · Bing)은 사용자 계정 작업 — 소유 확인 값은 env `GOOGLE_SITE_VERIFICATION` · `NAVER_SITE_VERIFICATION` · `BING_SITE_VERIFICATION`.
+
 ## 2026-12-03 — 노션식 에디터, 꺼 둔 상태 (PR feat/blog-editor)
 범위: `apps/web/src/blog/editor/*` · `app/write/[[...id]]` · `packages/ui` Select(신규) · `globals.css`(.blog-editor) · Tiptap 3 의존성.
 
@@ -98,7 +123,7 @@
 
 ### 의도적으로 미룬 결함 (deferred)
 - [deferred] 미디엄 이상 뷰포트 backdrop-filter 21개(유리 카드) — 실기기 성능 측정 후 `glass-base-flat` 로 낮출지 결정.
-- [deferred] LazySection 으로 가려진 본문의 검색 노출(SSR 은 섹션 제목만). 필요 시 `content-visibility` 로 전환.
+- [fixed 2026-12-03] LazySection 으로 가려진 본문의 검색 노출 → LazySection 폐기, 본문 SSR(PR feat/seo-geo 절 참고).
 - [deferred] Lighthouse · 실기기 60fps 측정 · Playwright E2E 미작성.
 - [deferred] 덱 키보드 ←/→ 카드 이동은 네이티브 스크롤에 위임(포커스는 가능).
 - [open] dev 전용 진단(`window.__heroState`, `data-canvas-inview`) 잔존 — 프로덕션 번들 제외 확인됨, 정리 시점 미정.

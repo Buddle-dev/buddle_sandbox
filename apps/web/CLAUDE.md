@@ -11,7 +11,7 @@ UI 는 `@sandbox/ui` 만 소비한다(여기서 공용 컴포넌트를 새로 �
 ## 절대 규칙
 1. 색/간격/타이포/radius/shadow 하드코딩 금지. 토큰 유틸리티만. Three.js 머티리얼 색도 `src/landing/three/palette.ts` 가 CSS 변수에서 읽는다.
 2. `three`/`@react-three/*` 는 **클라이언트 전용**. `next/dynamic(..., { ssr: false })` 로만 로드. 서버 컴포넌트에서 import 금지.
-3. 스크롤 상태의 SSOT 는 브라우저(네이티브 스크롤). 앵커 이동만 CSS `scroll-behavior: smooth`. **섹션 scroll-snap 금지**(2026-11-08) — `y proximity` + 모든 섹션 `snap-align: start` 가 휠 1틱을 120~470px 로 늘리고 지나친 시작점으로 **위로** 끌어올렸다(실측 2039→1940→2040). Lenis 등 스크립트 스크롤도 금지. 값은 `src/landing/scroll/store.ts` ref 하나. `LazySection` `minHeight` 는 1280 실측 본문 높이에 맞춘다(마운트 시 문서 높이 변동 최소화).
+3. 스크롤 상태의 SSOT 는 브라우저(네이티브 스크롤). 앵커 이동만 CSS `scroll-behavior: smooth`. **섹션 scroll-snap 금지**(2026-11-08) — `y proximity` + 모든 섹션 `snap-align: start` 가 휠 1틱을 120~470px 로 늘리고 지나친 시작점으로 **위로** 끌어올렸다(실측 2039→1940→2040). Lenis 등 스크립트 스크롤도 금지. 값은 `src/landing/scroll/store.ts` ref 하나. 섹션 본문은 지연 마운트하지 않는다 — 서버 HTML 에 실려야 JS 를 돌리지 않는 크롤러 · AI 답변 엔진이 읽는다(2026-12-03, LazySection 폐기).
 4. 3D 는 **히어로 우측 캔버스에만**, 그리고 **expanded(≥1024px) 에서만** 그린다(그 아래는 `useMedia(MQ_EXPANDED)` 로 아예 마운트하지 않고 영상 배경만 — 글 아래로 밀려 탭바에 잘리고 three 번들만 무거웠다, 2026-11-01). 전면 고정 캔버스 폐기. 라이트 「백자」·다크 「흑유」는 **서로 다른 장면**이고 테마 전환 시 약 1초 크로스페이드. 히어로 안의 느린 자체 움직임(유약 일렁임 · 고리 · 성운 공전)은 허용, 그 외 페이지 배경 애니메이션은 금지(DOM 오브는 정적 또는 40s 이상 느린 드리프트만, 히어로 사선 광선 `.landing-shard` 도 정적). 유일한 예외는 타이핑 캐럿 `.landing-caret` 의 0.8s 깜빡임(텍스트 커서 관례)과 liquid glass glow 의 흐름(활성 표면 안에서만 — `@sandbox/ui` GlassSurface, design.md §6.13). **포인터가 움직일 때만 반응하는 효과**(커서 스포트라이트 `.landing-spot`, 자석 버튼 `.landing-magnet`, 스파크라인 스크럽)는 배경 애니메이션이 아니다 — 단 `(hover: hover) and (pointer: fine)` 에서만 켜고 DOM 에 직접 쓴다(리렌더 금지). `prefers-reduced-motion` 은 시간 정지 + 리빌 투명도만(캐럿 고정 · 스파크라인 즉시 · 스택 변형 없음 · 스포트라이트 · 자석 · 라우트 전환 끔).
 5. 랜딩 내용은 `src/landing/content/landing.ts` 한 파일. **역할 표기**: 멘토링 외에는 메인 강사 단독이 아니다 → "가르칩니다 · 강의했습니다 · 담당 · 출강" 금지, "기술 강사로 참여 · 실습 지도 · 교육 참여"(테스트가 금지 표현을 잡는다). 말투는 1인칭 대화체(v3) — 다듬을 때도 사실 · 수치 · 기간 · 고객사 표기는 건드리지 않는다. 파생 표시(최근 강의, 필터 결과 수, 스크럽 읽기)는 기존 값을 고르기만 하고 새 수치(누적 합 등)를 화면에 내지 않는다. 기준은 **2026-10 공개용 이력서**(38곳 · 1,000h+ · 1,200명+ · 51과정 · 3년 차). 이력서에 없는 수치·채움 섹션 금지. 전화번호·생년월일 금지. 기업 고객사는 업종·대상·일반화된 주제로만 표기.
 6. Canvas frameloop: 히어로 in-view && reduced-motion 아님 → `"always"`, 그 외 `"demand"`(스크롤·리사이즈·테마 변화에만 `invalidate()`). 히어로가 화면 밖이면 렌더하지 않는다.
@@ -32,6 +32,10 @@ src/blog/editor/     노션식 에디터(Tiptap 3). **꺼 둔 상태가 기본**
                      켜는 조건: BLOG_EDITOR_ENABLED=true + 세션 user id === BLOG_OWNER_USER_ID(세션은 OAuth 연동 전까지 null).
                      로컬에서 보기: BLOG_EDITOR_DEV_BYPASS=1 (NODE_ENV=production 이면 무시). 에디터 번들은 /write 에서만 dynamic import(ssr:false).
                      초안은 지금 IndexedDB(EditorStore 인터페이스) — Supabase 를 붙이면 구현체만 바꾼다.
+src/seo/             검색 · GEO. 사이트 메타 SSOT 는 seo/site.ts(도메인 · 이름 · 저자 — 사실은 랜딩 content 에서만).
+                     새 페이지는 pageMetadata({ title, description, path }) 로 canonical · OG · 트위터를 한 번에 — Next 는 하위 openGraph 가
+                     상위 것을 통째로 대체한다. 구조화 데이터는 <JsonLd data={graph(...)}/>. 검색 엔진 소유 확인은 env
+                     (GOOGLE_SITE_VERIFICATION · NAVER_SITE_VERIFICATION · BING_SITE_VERIFICATION, 빌드 때 읽음).
 src/shell/           세 라우트 공통 — palette-items(⌘K 항목) · clipboard. 조립은 app/command-palette.tsx
 tests/setup.ts       jsdom 폴리필
 ```

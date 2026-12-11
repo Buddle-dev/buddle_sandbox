@@ -7,7 +7,6 @@ import { cn } from '@sandbox/ui/lib/utils';
 
 import { LANDING } from '../content/landing';
 import { stackCard, stackProgress, stackStyle } from '../fx/stack';
-import { LazySection } from '../observe/lazy-section';
 import { MQ_EXPANDED, MQ_REDUCED_MOTION, useMedia } from '../observe/use-media';
 import { scrollStore } from '../scroll/store';
 import { Reveal, Section } from './section';
@@ -129,9 +128,9 @@ export function Mentoring() {
       {stack ? (
         <MentoringStack items={m.items} />
       ) : (
-        <LazySection minHeight={900}>
+        <div>
           <MentoringList items={m.items} />
-        </LazySection>
+        </div>
       )}
     </Section>
   );

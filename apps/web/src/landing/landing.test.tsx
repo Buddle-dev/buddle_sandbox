@@ -16,7 +16,6 @@ vi.mock('./three/hero-canvas', () => ({
 vi.mock('./scroll/scroll-driver', () => ({
   ScrollDriver: () => null,
 }));
-// jsdom 에는 IntersectionObserver 가 없으므로 LazySection 은 즉시 렌더한다(폴백).
 
 const LOCAL_LEAKS = join(__dirname, 'leaks.local.json');
 const PRIVATE_WORDS: string[] = existsSync(LOCAL_LEAKS) ? JSON.parse(readFileSync(LOCAL_LEAKS, 'utf8')) : [];

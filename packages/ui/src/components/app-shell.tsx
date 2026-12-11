@@ -12,7 +12,7 @@ import { GlassSurface } from './glass-surface';
  *
  * 같은 `navItems` 배열에서 네 내비를 렌더한다. 분기는 전부 CSS 미디어 쿼리(JS 분기 없음):
  *   TopBar   항상. h 52/60 + safe-top, sticky. 스크롤 0 투명 → 스크롤 후 glass base.
- *            좌 brand(lowercase 700) · medium+ 알약 탭(활성 accent/subtle-bg) · 우 actions
+ *            좌 brand(700, 대소문자 그대로) · medium+ 알약 탭(활성 accent/subtle-bg) · 우 actions
  *            활성 알약은 하나의 표시(nav-indicator)가 탭 사이를 미끄러진다(2026-11-10). 위치를 재기 전 · 잴 수 없는
  *            환경(SSR · 테스트)에서는 링크 자체 배경이 그대로 활성 표시다.
  *   TabBar   compact 전용. 화면 아래에 떠 있는 liquid glass 알약(GlassSurface, 2026-11-16) — 좌우 · 아래 12px 띄움,
@@ -43,7 +43,7 @@ type AppShellProps = {
   navItems: NavItem[];
   /** 현재 경로. 일치하는 항목에 aria-current="page". */
   activeHref?: string;
-  /** 좌측 브랜드 텍스트. Pretendard 700 lowercase. */
+  /** 좌측 브랜드 텍스트. Pretendard 700. 대소문자는 넘긴 그대로(기본 Buddle). */
   brand?: string;
   brandHref?: string;
   /** TopBar 우측 액션 슬롯 */
@@ -209,7 +209,7 @@ function useMastheadHeightVar(ref: React.RefObject<HTMLElement | null>, enabled:
 function AppShell({
   navItems,
   activeHref,
-  brand = 'buddle',
+  brand = 'Buddle',
   brandHref = '/',
   actions,
   sideNav = true,
@@ -262,7 +262,7 @@ function AppShell({
       >
         {line ? (
           <div data-slot="topbar-inner" className="mx-auto flex h-full w-full max-w-landing items-center gap-3 px-4 medium:px-8">
-            <Link href={brandHref} className="focus-ring rounded-sm text-h3 font-bold lowercase text-fg-default">
+            <Link href={brandHref} className="focus-ring rounded-sm text-h3 font-bold text-fg-default">
               {brand}
             </Link>
             {context && (
@@ -291,7 +291,7 @@ function AppShell({
           </div>
         ) : (
           <>
-            <Link href={brandHref} className="focus-ring text-h3 font-bold lowercase text-fg-default rounded-sm">
+            <Link href={brandHref} className="focus-ring text-h3 font-bold text-fg-default rounded-sm">
               {brand}
             </Link>
             <nav ref={navRef} aria-label="주 메뉴" className="group/topnav relative hidden items-center gap-1 medium:flex">

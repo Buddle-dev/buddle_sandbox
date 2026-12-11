@@ -5,7 +5,6 @@ import * as React from 'react';
 import { cn } from '@sandbox/ui/lib/utils';
 
 import { LANDING } from '../content/landing';
-import { LazySection } from '../observe/lazy-section';
 import { Reveal, Section } from './section';
 
 /**
@@ -18,7 +17,7 @@ export function Expertise() {
   const [active, setActive] = React.useState<string | null>(null);
   return (
     <Section id="expertise" title={e.title} lead={e.hint} layout="split" className="py-28">
-      <LazySection minHeight={440}>
+      <div>
         <div data-slot="expertise-groups" data-active={active !== null} className="flex flex-col">
           {e.groups.map((g, i) => {
             const on = active === g.title;
@@ -59,7 +58,7 @@ export function Expertise() {
             );
           })}
         </div>
-      </LazySection>
+      </div>
     </Section>
   );
 }

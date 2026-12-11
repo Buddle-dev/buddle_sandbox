@@ -54,10 +54,11 @@ describe('AppShell — design.md §6.10: 같은 navItems 로 TopBar 탭 · TabBa
     expect(header).toHaveAttribute('data-scrolled', 'false');
   });
 
-  it('TopBar 좌측 brand 는 lowercase 700, 우측 actions 슬롯', () => {
+  it('TopBar 좌측 brand 는 700 · 대소문자 그대로(Buddle), 우측 actions 슬롯', () => {
     render(<Tree actions={<button>로그아웃</button>} />);
-    const brand = screen.getByRole('link', { name: 'buddle' });
-    expect(brand).toHaveClass('lowercase', 'font-bold');
+    const brand = screen.getByRole('link', { name: 'Buddle' });
+    expect(brand).toHaveClass('font-bold');
+    expect(brand).not.toHaveClass('lowercase');
     expect(screen.getByRole('button', { name: '로그아웃' })).toBeInTheDocument();
   });
 
@@ -147,7 +148,7 @@ describe('AppShell — design.md §6.10: 같은 navItems 로 TopBar 탭 · TabBa
       expect(inner).toHaveClass('mx-auto', 'max-w-landing');
       expectTokenOnly(inner.className);
       expect(inner.className).not.toMatch(/max-w-\[/);
-      expect(within(inner as HTMLElement).getByRole('link', { name: 'buddle' })).toBeInTheDocument();
+      expect(within(inner as HTMLElement).getByRole('link', { name: 'Buddle' })).toBeInTheDocument();
     });
 
     it('탭은 배경 없는 텍스트 링크, 활성은 aria-current + 굵게, 표시는 2px 밑줄', () => {
@@ -167,7 +168,7 @@ describe('AppShell — design.md §6.10: 같은 navItems 로 TopBar 탭 · TabBa
       render(<Tree topBar="line" context={<span>/ 강의 이력</span>} actions={<button>찾기</button>} />);
       const ctx = document.querySelector('[data-slot="topbar-context"]')!;
       expect(ctx).toHaveTextContent('/ 강의 이력');
-      expect(ctx.previousElementSibling).toHaveTextContent('buddle');
+      expect(ctx.previousElementSibling).toHaveTextContent('Buddle');
       expect(screen.getByRole('button', { name: '찾기' })).toBeInTheDocument();
     });
 

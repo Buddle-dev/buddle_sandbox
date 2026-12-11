@@ -9,6 +9,10 @@ import { formatDate } from '../../../src/blog/format';
 import { adjacent, posts } from '../../../src/blog/posts';
 import { renderMarkdown } from '../../../src/blog/render';
 import { Toc } from '../../../src/blog/toc';
+import { blogPostingLd, breadcrumbLd, graph, personLd } from '../../../src/seo/json-ld';
+import { JsonLd } from '../../../src/seo/json-ld-script';
+import { pageMetadata } from '../../../src/seo/metadata';
+import { SITE, postModified, postPath } from '../../../src/seo/site';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -31,20 +35,14 @@ const decode = (s: string) => {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await posts.get(decode((await params).slug));
   if (!post) return {};
-  return {
+  return pageMetadata({
     title: post.title,
     description: post.excerpt,
-    alternates: { canonical: `/blog/${post.slug}` },
-    openGraph: {
-      type: 'article',
-      title: post.title,
-      description: post.excerpt,
-      publishedTime: post.date,
-      modifiedTime: post.updated,
-      tags: post.tags,
-      ...(post.thumbnail ? { images: [post.thumbnail] } : {}),
-    },
-  };
+    path: postPath(post.slug),
+    image: post.thumbnail,
+    type: 'article',
+    article: { publishedTime: post.date, modifiedTime: postModified(post), tags: post.tags, section: post.category },
+  });
 }
 
 export default async function PostPage({ params }: Props) {
@@ -56,6 +54,17 @@ export default async function PostPage({ params }: Props) {
 
   return (
     <div className="mx-auto grid w-full max-w-landing gap-x-12 px-4 pt-10 pb-24 medium:px-8 medium:pt-14 expanded:grid-cols-[minmax(0,1fr)_220px]">
+      <JsonLd
+        data={graph(
+          blogPostingLd(post),
+          personLd(),
+          breadcrumbLd([
+            { name: '홈', path: '/' },
+            { name: '블로그', path: '/blog' },
+            { name: post.title, path: postPath(post.slug) },
+          ]),
+        )}
+      />
       <article className="flex min-w-0 flex-col gap-8">
         <header className="flex max-w-content flex-col gap-5">
           <Link
@@ -66,6 +75,10 @@ export default async function PostPage({ params }: Props) {
             블로그
           </Link>
           <p className="flex flex-wrap items-center gap-x-2 font-mono text-caption tabular-nums text-fg-muted">
+            <Link href="/" rel="author" className="focus-ring rounded-sm underline-offset-4 hover-fine:text-fg-default hover-fine:underline">
+              {SITE.author}
+            </Link>
+            <span aria-hidden="true">·</span>
             <time dateTime={post.date}>{formatDate(post.date)}</time>
             <span aria-hidden="true">·</span>
             <span>{post.category}</span>
