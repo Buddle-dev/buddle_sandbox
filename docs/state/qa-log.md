@@ -4,6 +4,33 @@
 > 기록 대상: qa-verifier 지적 사항, 개발 중 스스로 발견한 버그, 컨벤션 위반(토큰 하드코딩·경계·커밋 규칙), 재현 안 되는 간헐 이슈, 의도적으로 미룬 결함.
 > 형식: `[상태] 증상 → 원인 → 조치(커밋)`. 상태는 `fixed` / `open` / `deferred` / `wontfix` / `flaky`.
 
+## 2026-12-10 — 랜딩 숫자 차트 v4 (PR feat/landing-chart)
+범위: `src/landing/sections/about.tsx` Sparkline · `fx/sparkline.ts`(axisLabel · tooltipShift) · `globals.css` .landing-spark*.
+
+### 사용자 요청
+- 「숫자로 먼저 보면」 차트가 싼티 난다 → 인터랙티브하되 깔끔하게. 얇은 검은 선 → 토큰 그라데이션 영역 차트(산업군 막대와 같은 accent → tertiary) · 과정별 점 · 활성 점(후광 + 바닥까지 점선) · 그 점 위 유리 툴팁 · 양끝 날짜. 값 축 · 누적 합 숫자는 여전히 없다(규칙 5).
+
+### 개발 중 발견
+- [fixed] v3 의 "선택 점이 선에서 떨어져 보임" → `pathLength=1` 대시 리빌 + `vector-effect: non-scaling-stroke` 를 함께 쓰면 Chrome 이 대시 길이를 잘못 재 선이 마지막 점 앞에서 끊겼다 → 리빌을 SVG 의 CSS `clip-path` 닦아내기로 바꾸고 pathLength 를 뺐다.
+- [fixed] 390 에서 viewBox 5:1 그대로 줄어 차트 높이 ~70px · 점이 점 크기 → SVG 는 `preserveAspectRatio=none` + 고정 높이(h-40 / medium:h-56)로 선 · 영역만, 점 · 활성 점 · 가이드 · 툴팁은 HTML 오버레이(폭과 무관하게 같은 크기). qa 실측: HTML 점 중심과 SVG 경로 점의 차이 0.00px.
+
+### qa-verifier 판정
+- 1차 **FAIL**(HIGH 1 · MEDIUM 2 · LOW 3):
+  - [fixed · HIGH] 툴팁 3단 정렬(start/center/end)이 점 위치만 봐서, 가운데 점에서 긴 제목 툴팁이 390 · 640 에서 화면 밖으로 잘렸다(390 에서 왼쪽 −73px · 오른쪽 +90px) → `tooltipShift`: left r×100% + translateX(−r×100%) — 툴팁 왼쪽 = r×(차트 폭 − 툴팁 폭) 이라 툴팁이 차트보다 좁으면 항상 안쪽. 실측(9점 × 375/390/640/768/1024/1280): 좌우 안쪽 최소 0px, 가로 스크롤 0.
+  - [fixed · MEDIUM] 2과정 툴팁(126px)이 figure 위로 넘쳤다 → 제목 line-clamp-2 + 위 여백 mt-28. 실측 통계 줄과의 최소 간격 30px.
+  - [wontfix · MEDIUM] 스크럽이 터치에도 반응(규칙 4 fine-pointer 한정) → 장식 효과가 아니라 입력 컨트롤(role=slider)이라 예외. 터치는 탭으로 고른다. 주석에 명시.
+  - [fixed · LOW] 점 투명도 전환이 reduced-motion 에서도 돌았다 → motion-reduce:transition-none. 가이드 점선이 바닥선에 못 미쳤다 → 바닥선까지. 임의값(`max-w-[min(…)]` · `bottom-[2%]` · 인라인 calc) → 스케일 유틸.
+- 재검증 **PASS**. 남은 LOW: 320 에서 max-w-xs(320px)가 차트(288px)보다 넓어 4~8px 삐져나왔다 → [fixed] 작은 화면은 max-w-full(차트 폭), medium 부터 max-w-sm — 실측 320 포함 좌우 안쪽 0px. `tooltipShift` 단위 테스트의 경계 루프는 산술 확인일 뿐이고 실제 보장은 브라우저 실측이다. 제목이 두 줄을 넘으면 말줄임(지금은 잘리는 제목 없음, aria-valuetext 는 전체).
+- [open] apps/web/CLAUDE.md 규칙 4 가 "스파크라인 스크럽" 을 fine-pointer 한정 효과로 적고 있어 이번 예외(입력 컨트롤 → 터치 탭 허용)와 문서가 어긋난다 — 사용자 확인 후 문구 수정.
+- [flaky] 검증 중 `nx run web:test` 1회 실패 · 재실행 3/3 통과 — 에디터 테스트 간헐 실패(PR #7 에서 수정, 이 브랜치엔 아직 없음)로 보인다.
+
+### 후속 — 중간 점 제거 · 매끈한 곡선 (2026-12-10, 같은 PR)
+- 사용자 피드백: 선 위 과정별 점이 이질적이다, 선은 최대한 곡선으로(또는 three.js 3D). → 2D 곡선 채택. 3D 는 규칙 4(히어로 · expanded 에서만), 모바일 번들, SSR 텍스트(크롤러)와 충돌.
+- [fixed] 곡선이 계단처럼 보였다 → 1/3 수평 제어점은 점마다 기울기 0 이었다. 단조 큐빅(Fritsch–Carlson)으로 바꿔 기울기가 이어지고, 누적값을 넘치지 않는다(자연 스플라인 · Catmull-Rom 은 넘쳐서 누적이 줄어든 것처럼 보인다).
+- 과정별 `spark-dot` 제거 → 고른 점(후광 · 점선 · 툴팁)만.
+- qa-verifier **PASS**: 9점 × 390~1280 에서 활성 점과 곡선의 오차 0.01px 이하, 가로 스크롤 0, 넘침 · 꺾임 0(빈값 · 1점 · 2점 · 평탄 · 비단조 · 급경사 수치 검사). LOW 3건(낡은 주석 · 비단조 분기 테스트 · 이 기록) 반영.
+- 참고: 단조 큐빅은 C1 이라 거의 평평한 구간이 급경사로 바뀌는 첫 상승부에 부드러운 팔꿈치가 남는다 — 넘침 없는 쪽을 택한 대가.
+
 ## 2026-12-03 — 검색 · GEO 최적화 (PR feat/seo-geo)
 범위: `apps/web/src/seo/*`(신규) · `app/{robots,sitemap,manifest}.ts` · `app/rss.xml` · `app/llms.txt` · `app/og.png` · 루트 레이아웃 · 홈 · 블로그 · 캘린더 메타 · 랜딩 LazySection 폐기.
 
