@@ -17,7 +17,7 @@ export function contentSecurityPolicy({ dev }: Opts) {
     ['script-src', "'self'", "'unsafe-inline'", ...(dev ? ["'unsafe-eval'"] : [])],
     ['style-src', "'self'", "'unsafe-inline'", ...FONT_CSS],
     ['font-src', "'self'", 'data:', ...FONT_FILES],
-    // liquid glass 굴절 맵은 data: SVG, three 텍스처는 blob:
+    // liquid glass 굴절 맵은 data: SVG, 에디터 이미지 미리보기는 blob:
     ['img-src', "'self'", 'data:', 'blob:'],
     ['media-src', "'self'"],
     ['connect-src', "'self'", ...(dev ? ['ws:', 'wss:'] : [])],

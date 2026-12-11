@@ -1,5 +1,7 @@
 # Handoff: 랜딩 v2 — 도메인 루트 `/` 교체 (apps/web)
 
+> **2026-12-11 갱신:** 이 문서의 히어로 우측 3D(R3F) 부분은 폐기됐다 — 애니메이션 오류로 3D 를 통째로 제거. 현재 규칙은 `apps/web/CLAUDE.md`.
+
 > Claude Design 캔버스("청자 유약 흐름 배경" → "강사 프로필 랜딩")에서 확정한 시안으로 **기존 Phase 2a 랜딩(달항아리 3D · 9섹션)을 교체**한다.
 > 동반: 루트 `CLAUDE.md`, `apps/web/CLAUDE.md`, `design.md` v0.2, `docs/state/handoff.md`. 구현 프롬프트는 `PROMPT.md`.
 

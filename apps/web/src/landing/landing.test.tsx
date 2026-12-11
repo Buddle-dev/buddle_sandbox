@@ -9,10 +9,6 @@ import { courseFilterStore } from './filter/store';
 import { Landing } from './landing';
 import { scrollStore } from './scroll/store';
 
-// WebGL 은 jsdom 에 없다 — 캔버스는 자리만 확인한다.
-vi.mock('./three/hero-canvas', () => ({
-  HeroCanvas: () => <div data-slot="hero-canvas" data-testid="hero-canvas" />,
-}));
 vi.mock('./scroll/scroll-driver', () => ({
   ScrollDriver: () => null,
 }));
@@ -163,7 +159,7 @@ describe('Landing — 10섹션', () => {
     expect(text).not.toContain('naver.com');
   });
 
-  it('expanded(≥1024) — 캔버스 자리는 히어로 안(전면 고정 아님), 리빌 요소 다수', async () => {
+  it('expanded(≥1024) — 3D 캔버스 없이 영상 배경만, 리빌 요소 다수', async () => {
     const spy = vi.spyOn(window, 'matchMedia').mockImplementation(
       (q: string) =>
         ({
@@ -178,8 +174,9 @@ describe('Landing — 10섹션', () => {
         }) as MediaQueryList,
     );
     render(<Landing />);
-    const canvas = await screen.findByTestId('hero-canvas');
-    expect(canvas.closest('#top')).not.toBeNull();
+    // 3D 히어로(행성)는 2026-12-11 제거 — 어떤 폭에서도 canvas 가 없다
+    expect(document.querySelector('#top canvas, [data-slot="hero-canvas"]')).toBeNull();
+    expect(document.querySelector('#top [data-slot="hero-video"]')).not.toBeNull();
     expect(document.querySelectorAll('[data-reveal]').length).toBeGreaterThan(10);
     // 멘토링 v2.1 — expanded 에서만 sticky 스택 스테이지 + 카드 5
     const stage = document.querySelector('#mentoring [data-stack]');
@@ -199,9 +196,9 @@ describe('Landing — 10섹션', () => {
     for (const m of LANDING.mentoring.items) expect(screen.getByText(m.title)).toBeInTheDocument();
   });
 
-  it('compact·medium(<1024) — 3D 캔버스를 아예 마운트하지 않는다(영상 배경만)', () => {
+  it('compact·medium(<1024) — 3D 캔버스 없이 영상 배경만', () => {
     render(<Landing />);
-    expect(screen.queryByTestId('hero-canvas')).toBeNull();
+    expect(document.querySelector('#top canvas, [data-slot="hero-canvas"]')).toBeNull();
     expect(document.querySelector('[data-slot="hero-video"]')).not.toBeNull();
   });
 

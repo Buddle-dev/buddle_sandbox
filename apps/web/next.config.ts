@@ -16,9 +16,8 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     '/api/posts/[slug]/comments': ['./content/posts/**/*.md'],
   },
-  // three 계열은 ESM 전용. 서버 번들에 끌려 들어가지 않게 외부화하지 않는다(클라이언트 전용 dynamic import).
   experimental: {
-    optimizePackageImports: ['@react-three/drei', 'lucide-react'],
+    optimizePackageImports: ['lucide-react'],
   },
 };
 

@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import dynamic from 'next/dynamic';
 import { ArrowUpRight } from 'lucide-react';
 
 import { Button } from '@sandbox/ui/components/button';
@@ -12,14 +11,9 @@ import { heroDissolve } from '../fx/dissolve';
 import { heroFade } from '../fx/hero-fade';
 import { latestCourse } from '../fx/latest';
 import { SHARDS } from '../fx/shards';
-import { useInView } from '../observe/use-in-view';
-import { MQ_EXPANDED, useMedia } from '../observe/use-media';
 import { scrollStore } from '../scroll/store';
 import { Reveal, Section } from './section';
 import { useMagnetic } from './use-magnetic';
-
-/** three 는 클라이언트 전용 — SSR 번들에서 제외 */
-const HeroCanvas = dynamic(() => import('../three/hero-canvas').then((m) => m.HeroCanvas), { ssr: false });
 
 /**
  * 시안 D — 히어로 배경 영상(12초 루프). 섹션 전체를 cover 로 채우고 아래 40% 를 마스크로 녹인다.
@@ -185,10 +179,6 @@ export function Hero() {
   const bgRef = useHeroDissolve<HTMLDivElement>();
   const magnetA = useMagnetic<HTMLSpanElement>();
   const magnetB = useMagnetic<HTMLSpanElement>();
-  // 3D 는 히어로가 보일 때만 돈다(frameloop always ↔ demand)
-  const [canvasRef, canvasInView] = useInView<HTMLDivElement>({ threshold: 0.05, once: false });
-  // 1024 미만에서는 캔버스가 글 아래로 밀려 탭바에 잘리고 three 번들만 무겁다 → 아예 마운트하지 않는다(영상 배경만). 2026-11-01 결정
-  const expanded = useMedia(MQ_EXPANDED);
   return (
     <Section
       id="top"
@@ -217,7 +207,7 @@ export function Hero() {
         </div>
       </div>
 
-      <div className="relative mx-auto grid w-full max-w-[1120px] min-h-[min(600px,calc(100svh-var(--spacing)*40))] items-center gap-8 px-4 pt-10 pb-20 medium:pt-14 medium:px-8 expanded:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] expanded:min-h-0">
+      <div className="relative mx-auto grid w-full max-w-[1120px] min-h-[min(600px,calc(100svh-var(--spacing)*40))] items-center gap-8 px-4 pt-10 pb-20 medium:pt-14 medium:px-8 expanded:min-h-0">
         <div className="flex min-w-0 flex-col items-start gap-7">
           <h1 id="top-title" className="landing-mask text-h1 text-fg-default medium:text-display expanded:text-display-xl">
             <span data-reveal="rise" className="block">
@@ -264,13 +254,6 @@ export function Hero() {
             <HeroClients />
           </Reveal>
         </div>
-        {expanded && (
-          <Reveal index={2} variant="fade" className="relative hidden min-w-0 h-[clamp(340px,36vw,540px)] expanded:block">
-            <div ref={canvasRef} data-canvas-inview={canvasInView} className="absolute inset-0">
-              <HeroCanvas inView={canvasInView} />
-            </div>
-          </Reveal>
-        )}
       </div>
     </Section>
   );
