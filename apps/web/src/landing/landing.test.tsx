@@ -357,6 +357,23 @@ describe('Landing — 10섹션', () => {
     expect(document.getElementById('teaching')).toHaveTextContent(LANDING.teaching.roleNote);
   });
 
+  it('역량 표기(2026-12-23) — 커리큘럼 설계 · 메인 강의 역량을 "할 수 있다" 로 알리고, 지난 과정은 여전히 기술 강사 참여로 적는다', () => {
+    render(<Landing />);
+    const note = document.querySelector<HTMLElement>('#teaching [data-slot="lead-note"]')!;
+    expect(note).not.toBeNull();
+    expect(note).toHaveTextContent('커리큘럼 설계');
+    expect(note).toHaveTextContent('메인 강의');
+    // 역량은 할 수 있다는 형태로만 — 과거에 메인 강사로 진행했다고 읽히지 않게
+    expect(note.textContent).toMatch(/수 있습니다|수 있어요/);
+    // 근거는 기존 값만(참여 과정 수 · NCS 확인강사 자격)
+    expect(note).toHaveTextContent(`${LANDING.about.stats.find((s) => s.unit === '과정')!.value}개 과정`);
+    expect(note).toHaveTextContent('NCS 확인강사');
+    expect(document.getElementById('teaching')).toHaveTextContent(LANDING.teaching.roleNote);
+    // 히어로 · 문의도 같은 메시지
+    expect(document.getElementById('top')).toHaveTextContent('커리큘럼 설계');
+    expect(document.getElementById('contact')).toHaveTextContent('커리큘럼 설계');
+  });
+
   it('liquid glass — 히어로 보조 CTA · 문의 링크 · 우측 섹션 점이 GlassSurface(젤리 · 등장은 Reveal 이 맡음)', () => {
     render(<Landing />);
     const cta = screen.getByRole('link', { name: LANDING.hero.ctas[1].label });

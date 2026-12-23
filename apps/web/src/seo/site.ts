@@ -11,7 +11,7 @@ export const SITE = {
   /** 서비스 이름 = 헤더 로고(대문자 B, 2026-12-03). 도메인 · 계정 id 는 소문자 그대로 */
   name: MASTHEAD.brand,
   title: `${MASTHEAD.brand} — ${LANDING.hero.name}`,
-  description: 'Frontend Developer · AX Instructor. 기업·기관 AI 교육 기술 강사(실습 지도 · 멘토링), 해커톤 TA.',
+  description: 'Frontend Developer · AX Instructor. 기업·기관 AI 교육 기술 강사(실습 지도 · 멘토링), 해커톤 TA. 커리큘럼 설계 · 메인 강의 가능(NCS 확인강사).',
   blogTitle: `${MASTHEAD.brand} 블로그`,
   blogDescription: '프론트엔드 개발 · 트러블슈팅 · 회고 글. 2022년부터 velog 에 쓴 글을 옮겨 왔어요.',
   locale: 'ko_KR',

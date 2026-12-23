@@ -5,6 +5,8 @@ import type { IntroSegment } from '../fx/intro';
  * v3(2026-11-10): 말투만 1인칭 대화체로 다듬었다 — 사실·수치·기간·고객사 표기는 이력서 그대로.
  * 역할 표기(2026-11-10 사용자 확인): 멘토링을 빼면 메인 강사로 단독 진행한 과정이 아니다 → "가르칩니다 · 강의했습니다 · 담당" 대신
  *   "기술 강사로 참여 · 실습 지도 · 교육 참여" 로 쓴다. 과정 제목 · 시간 · 수치는 그대로.
+ * 역량 표기(2026-12-23 사용자 요청): 지난 과정은 위처럼 적되, 그 경험으로 커리큘럼 설계 · 메인 강의를 "맡을 수 있다" 는
+ *   역량은 앞으로의 일로 알린다(과거에 메인으로 진행했다고 읽히게 쓰지 않는다). 근거는 기존 값(참여 과정 수 · NCS 확인강사)만.
  * 규칙: 이력서에 없는 수치·채움 문장 금지. 전화번호·생년월일·주소·사진 없음(공개 페이지).
  * 기업 고객사는 업종·대상·일반화된 주제로만, 지자체·학교·공공기관은 실명.
  */
@@ -51,6 +53,9 @@ export type Stat = { value: number; unit: string; plus?: boolean; label: string 
 export type Course = { date: string; hours: string; industry: string; target: string; title: string; tool: string };
 export type CareerItem = { period: string; title: string; stack?: string; summary?: string; bullets: string[] };
 
+/** 참여 과정 수 — 숫자 섹션과 역량 문장이 같은 값을 쓴다 */
+const COURSE_COUNT = 51;
+
 export const HERO_VIDEO = {
   src: '/hero/glaze-loop.mp4',
   poster: '/hero/glaze-poster.jpg',
@@ -66,7 +71,7 @@ export const LANDING = {
     lines: [
       '프론트엔드 개발자로 일했고, 지금은 기업과 기관의 AI 교육 현장에서 기술 강사로 실습을 지도합니다.',
       '주니어 때부터 시니어처럼 프로젝트를 책임지고, 처음부터 끝까지 개발을 끌고 간 경험이 제 실습 지도의 바탕이에요.',
-      '수강생이 AX 분야에서 자기 비즈니스 문제를 스스로 풀 수 있도록, 눈높이를 맞춰 옆에서 돕고 멘토링합니다.',
+      '수강생이 AX 분야에서 자기 비즈니스 문제를 스스로 풀 수 있도록 눈높이를 맞춰 멘토링해 왔고, 여러 과정의 현장에서 쌓은 경험으로 커리큘럼 설계와 메인 강의까지 맡을 수 있습니다.',
     ],
     recentLabel: '최근 참여 과정',
     ctas: [
@@ -85,7 +90,7 @@ export const LANDING = {
       { value: 38, unit: '곳', label: '참여 기업 · 기관' },
       { value: 1000, unit: 'h', plus: true, label: '누적 교육 참여 시간' },
       { value: 1200, unit: '명', plus: true, label: '누적 수강 인원' },
-      { value: 51, unit: '과정', label: '참여 과정 수' },
+      { value: COURSE_COUNT, unit: '과정', label: '참여 과정 수' },
       { value: 3, unit: '년 차', label: '프론트엔드 실무 경력' },
     ] satisfies Stat[],
     clientsLabel: 'Clients',
@@ -114,7 +119,7 @@ export const LANDING = {
       },
       {
         title: '과정 운영',
-        chips: ['해커톤 · PBL 과정 운영 및 TA', '개발 현업 경험이 필요한 AI 개발 교육', 'AI 프로젝트 개발 멘토링 (온 · 오프라인)'],
+        chips: ['커리큘럼 설계 · 메인 강의 (NCS 확인강사)', '해커톤 · PBL 과정 운영 및 TA', '개발 현업 경험이 필요한 AI 개발 교육', 'AI 프로젝트 개발 멘토링 (온 · 오프라인)'],
       },
     ],
   },
@@ -165,6 +170,8 @@ export const LANDING = {
   teaching: {
     title: '주요 교육 참여 이력',
     roleNote: '멘토링을 제외한 과정은 메인 강사 단독 진행이 아니라 기술 강사(실습 지도)로 참여했습니다.',
+    /** 역량 표기(2026-12-23) — 지난 참여를 근거로 앞으로 맡을 수 있는 역할 */
+    leadNote: `${COURSE_COUNT}개 과정의 강의실에서 대상마다 무엇이 통하고 어디서 막히는지 가장 가까이서 봤습니다. 그 경험을 바탕으로 대상의 업무 맥락에 맞춘 커리큘럼 설계부터 메인 강의까지 맡을 수 있습니다. NCS 확인강사(정보기술개발) 자격도 갖췄어요.`,
     policy:
       '기업 고객사는 비밀유지 의무가 있어 업종 · 대상 계층 · 일반화한 교육 주제로만 적었습니다. 지자체 · 학교 · 공공기관은 실명입니다.',
     filterAll: '전체',
@@ -262,8 +269,8 @@ export const LANDING = {
   },
 
   contact: {
-    title: 'AX 교육 현장, 실습 지도와 멘토링으로 함께합니다',
-    body: '임원부터 실무자, 개발자, 고교생까지. 대상의 업무 맥락에 맞춰 실습을 돕습니다.',
+    title: 'AX 교육, 커리큘럼 설계부터 실습 지도까지 함께합니다',
+    body: '임원부터 실무자, 개발자, 고교생까지. 대상의 업무 맥락에 맞춰 커리큘럼을 설계하고, 메인 강의와 실습 지도 · 멘토링을 맡을 수 있어요.',
     copyLabel: '이메일 주소 복사',
     copied: '이메일을 복사했어요',
     openMail: '메일 앱으로 보내기',
