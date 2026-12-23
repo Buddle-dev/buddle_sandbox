@@ -16,7 +16,7 @@ describe('CalendarView', () => {
     expect(within(group).getByText('오늘')).toBeInTheDocument();
   });
 
-  it('이전/다음 달 이동 — 범위 끝에서는 버튼이 꺼진다', async () => {
+  it('이전/다음 달 이동 — 해를 넘겨 2027년 1월까지, 범위 끝에서는 버튼이 꺼진다', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-11-27T01:00:00Z'));
     render(<CalendarView />);
@@ -24,6 +24,10 @@ describe('CalendarView', () => {
     expect(screen.getByRole('button', { name: '이전 달' })).toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: '다음 달' }));
     expect(screen.getByRole('heading', { level: 2, name: '2026년 12월' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '다음 달' }));
+    expect(screen.getByRole('heading', { level: 2, name: '2027년 1월' })).toBeInTheDocument();
+    expect(screen.getByText('7일 · 7회 · 2과정')).toBeInTheDocument();
+    expect(document.getElementById('day-2027-01-19')).toHaveTextContent('13:00 – 16:00');
     expect(screen.getByRole('button', { name: '다음 달' })).toBeDisabled();
   });
 

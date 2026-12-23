@@ -4,6 +4,31 @@
 > 기록 대상: qa-verifier 지적 사항, 개발 중 스스로 발견한 버그, 컨벤션 위반(토큰 하드코딩·경계·커밋 규칙), 재현 안 되는 간헐 이슈, 의도적으로 미룬 결함.
 > 형식: `[상태] 증상 → 원인 → 조치(커밋)`. 상태는 `fixed` / `open` / `deferred` / `wontfix` / `flaky`.
 
+## 2026-12-23 — 교육 일정 2027년 1월 반영 (PR feat/calendar-2027-01)
+범위: `src/calendar/schedule.ts`(보직장 과정 4회 추가 · 신입사원 과정 신규 · SCHEDULE_MONTHS 에 2027-01) · schedule.test · calendar-view.test.
+
+### 사용자 요청
+- 2027년 1월 일정도 기존과 같은 기준으로 마스킹해 반영.
+
+### 데이터 (Google 캘린더 「lecture schedule」 2027-01, 7건 → 7회차 2과정)
+- 기존 보직장 과정과 같은 원본 과정 4회(1/4 · 8 · 11 · 13, 08:30–17:30) → `lead-multi-agent` 에 이어 붙였다.
+- 신입사원 대상 AI 교육 3회(1/14 · 1/20 09:00–18:00, 1/19 13:00–16:00) → `new-hire-ai`: 업종 「금융」 · 대상 「신입사원」 · 일반화한 교육명.
+- 장소 · 메모(출근 · 시급 · 동기화 메모)는 싣지 않았다. 11 ~ 12월 데이터는 손대지 않았다(다시 옮기지 않음).
+
+### 판단
+- [decision] 신입사원 과정의 발주 기관은 공공 성격이 있지만 「학교 · 지자체 · 공공기관 실명」 범주로 볼지 애매해 기업처럼 업종으로 마스킹했다(보수적). 실명으로 바꾸려면 `org` 한 줄 — 사용자 확인 대상.
+- 로컬 전용 금지 단어 목록(`leaks.local.json`, gitignore)에 이 기관명을 추가해 테스트가 잡게 했다. 저장소에는 올라가지 않는다.
+
+### 테스트
+- 총 41회차(11월 16 · 12월 18 · 1월 7), 달 범위 3개. 1월 보직장 4회 · 신입사원 3회(1/19 시간 예외) 고정. 화면: 12월 → 「2027년 1월」 해 넘김 이동, 「7일 · 7회 · 2과정」, 1/19 「13:00 – 16:00」, 마지막 달에서 다음 버튼 꺼짐. 로컬 금지 단어 검사 통과.
+### qa-verifier 판정
+- **PASS**(HIGH 0 · MEDIUM 0 · LOW 4)
+  - [fixed · LOW] 누출 검사가 id 를 보지 않았다 → id 도 이어 붙여 검사.
+  - [fixed · LOW] 해 넘김 범위의 initialMonth · monthMatrix('2027-01') 테스트가 없었다 → 추가.
+  - [open · LOW] 금융 + 신입사원 + 1월 조합이 후보를 좁힌다(실명은 없음) — 마스킹 수준은 사용자 확인 대상(위 decision).
+  - [n/a · LOW] tsconfig.tsbuildinfo 는 빌드 산출물이라 커밋에서 뺀다.
+- [flaky] run-many(lint · typecheck · test · build 동시) 1회에서 web:test 1건 실패 → 단독 vitest · nx test · 캐시 없이 run-many 재실행 모두 245/245 통과. 동시 실행 부하에서 타이밍 테스트가 흔들린 것으로 보인다(재현 안 됨).
+
 ## 2026-12-23 — 커리큘럼 설계 · 메인 강의 역량 표기 (PR feat/lead-instructor-copy)
 범위: `content/landing.ts`(히어로 셋째 줄 · 교육 이력 leadNote · 전문 분야 칩 · 문의) · `sections/teaching.tsx`(leadNote 강조 블록) · `shell/site.ts` 태그라인 · `seo/site.ts` 설명 · apps/web/CLAUDE.md 규칙 5.
 

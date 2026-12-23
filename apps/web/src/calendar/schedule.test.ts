@@ -19,9 +19,9 @@ const GENERIC_LEAKS = ['[', ']', '시급', '정산', '출근', '시범 강의'];
 /** apps/web/CLAUDE.md 규칙 5 — 메인 강사 단독으로 읽히는 표현 금지 */
 const FORBIDDEN_ROLE = ['가르칩니다', '강의했습니다', '담당', '출강'];
 
-describe('SCHEDULE (2026-11 ~ 12, 마스킹 후 공개 데이터)', () => {
-  // 화면에 나가는 문자열 필드만 이어 붙인다(JSON 문법의 [ ] 가 섞이지 않게)
-  const text = SCHEDULE.map((c) => [c.title, c.summary, c.industry, c.target, c.org, c.tool].filter(Boolean).join('\n')).join('\n');
+describe('SCHEDULE (2026-11 ~ 2027-01, 마스킹 후 공개 데이터)', () => {
+  // 화면에 나가는 문자열 필드 + id(번들에 실린다)만 이어 붙인다(JSON 문법의 [ ] 가 섞이지 않게)
+  const text = SCHEDULE.map((c) => [c.id, c.title, c.summary, c.industry, c.target, c.org, c.tool].filter(Boolean).join('\n')).join('\n');
 
   it('원본 표기 습관([고객사] 접두) · 정산 메모가 없다', () => {
     for (const w of GENERIC_LEAKS) expect(text, w).not.toContain(w);
@@ -44,12 +44,28 @@ describe('SCHEDULE (2026-11 ~ 12, 마스킹 후 공개 데이터)', () => {
     expect(orgs).toEqual(['평택대학교']);
   });
 
-  it('원본 캘린더 34회차(11월 16 · 12월 18)가 그대로 옮겨졌다 — 강의가 아닌 일정 1건 제외', () => {
+  it('원본 캘린더 41회차(11월 16 · 12월 18 · 1월 7)가 그대로 옮겨졌다 — 강의가 아닌 일정 1건 제외', () => {
     const ev = expandSchedule(SCHEDULE);
-    expect(ev).toHaveLength(34);
+    expect(ev).toHaveLength(41);
     expect(monthStats(ev, '2026-11').sessions).toBe(16);
     expect(monthStats(ev, '2026-12').sessions).toBe(18);
-    expect(SCHEDULE_MONTHS).toEqual(['2026-11', '2026-12']);
+    expect(monthStats(ev, '2027-01').sessions).toBe(7);
+    expect(SCHEDULE_MONTHS).toEqual(['2026-11', '2026-12', '2027-01']);
+  });
+
+  it('2027-01 — 보직장 과정은 같은 과정에 4회 이어 붙고, 신입사원 과정은 업종 · 대상으로만(실명 없음)', () => {
+    const lead = SCHEDULE.find((c) => c.id === 'lead-multi-agent')!;
+    expect(lead.sessions.filter((s) => s.date.startsWith('2027-01')).map((s) => s.date)).toEqual([
+      '2027-01-04', '2027-01-08', '2027-01-11', '2027-01-13',
+    ]);
+    const rookie = SCHEDULE.find((c) => c.id === 'new-hire-ai')!;
+    expect(rookie).toMatchObject({ industry: '금융', target: '신입사원', time: { start: '09:00', end: '18:00' } });
+    expect(rookie.org).toBeUndefined();
+    expect(rookie.sessions).toEqual([
+      { date: '2027-01-14' },
+      { date: '2027-01-19', time: { start: '13:00', end: '16:00' } },
+      { date: '2027-01-20' },
+    ]);
   });
 
   it('보직장 과정 이름은 사용자가 정한 표기', () => {

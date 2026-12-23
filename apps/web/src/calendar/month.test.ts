@@ -59,4 +59,20 @@ describe('initialMonth', () => {
     expect(initialMonth('2026-10-20', months)).toBe('2026-11');
     expect(initialMonth('2027-02-01', months)).toBe('2026-12');
   });
+  it('해를 넘기는 범위(2026-11 ~ 2027-01)에서도 문자열 비교로 맞는 달', () => {
+    const span = ['2026-11', '2026-12', '2027-01'];
+    expect(initialMonth('2026-12-31', span)).toBe('2026-12');
+    expect(initialMonth('2027-01-01', span)).toBe('2027-01');
+    expect(initialMonth('2027-03-01', span)).toBe('2027-01');
+  });
+});
+
+describe('monthMatrix — 2027년 1월', () => {
+  it('1일이 금요일이라 6주, 앞 다섯 칸은 2026년 12월', () => {
+    const weeks = monthMatrix('2027-01');
+    expect(weeks).toHaveLength(6);
+    expect(weeks[0][0]).toMatchObject({ iso: '2026-12-27', inMonth: false });
+    expect(weeks[0][5]).toEqual({ iso: '2027-01-01', day: 1, inMonth: true, weekday: 5 });
+    expect(weeks.flat().filter((d) => d.inMonth)).toHaveLength(31);
+  });
 });
