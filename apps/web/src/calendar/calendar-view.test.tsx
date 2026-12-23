@@ -16,7 +16,7 @@ describe('CalendarView', () => {
     expect(within(group).getByText('오늘')).toBeInTheDocument();
   });
 
-  it('이전/다음 달 이동 — 해를 넘겨 2027년 1월까지, 범위 끝에서는 버튼이 꺼진다', async () => {
+  it('이전/다음 달 이동 — 해를 넘겨 2027년 3월(출강 불가 날이 있는 달)까지, 범위 끝에서는 버튼이 꺼진다', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-11-27T01:00:00Z'));
     render(<CalendarView />);
@@ -28,6 +28,9 @@ describe('CalendarView', () => {
     expect(screen.getByRole('heading', { level: 2, name: '2027년 1월' })).toBeInTheDocument();
     expect(screen.getByText('7일 · 7회 · 2과정')).toBeInTheDocument();
     expect(document.getElementById('day-2027-01-19')!.textContent).not.toMatch(/\d{1,2}:\d{2}/);
+    fireEvent.click(screen.getByRole('button', { name: '다음 달' }));
+    fireEvent.click(screen.getByRole('button', { name: '다음 달' }));
+    expect(screen.getByRole('heading', { level: 2, name: '2027년 3월' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '다음 달' })).toBeDisabled();
   });
 
@@ -57,5 +60,32 @@ describe('CalendarView', () => {
     expect(within(group).getByText('건설')).toBeInTheDocument();
     expect(document.getElementById('calendar-root')?.textContent ?? document.body.textContent).not.toMatch(/\d{1,2}:\d{2}/);
     expect(document.querySelectorAll('[data-day-group]')).toHaveLength(16);
+  });
+
+  it('출강 불가 날 — 빈 날과 다르게 비활성, 포커스하면 툴팁 문구, 목록에도 같은 문구(터치용)', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2027-01-27T01:00:00Z'));
+    render(<CalendarView />);
+    await screen.findByRole('heading', { level: 2, name: '2027년 1월' });
+    const off = document.querySelector<HTMLButtonElement>('[data-day="2027-01-30"]')!;
+    expect(off).toHaveAttribute('data-unavailable');
+    expect(off).toHaveAttribute('aria-disabled', 'true');
+    expect(off).toHaveAccessibleName('1월 30일 토요일, 해당 일에는 외부 일정으로 인해 출강이 불가합니다');
+    // 그냥 빈 날은 표시가 없다
+    const empty = document.querySelector<HTMLButtonElement>('[data-day="2027-01-27"]')!;
+    expect(empty).not.toHaveAttribute('data-unavailable');
+    expect(empty).toBeDisabled();
+    // 툴팁(포커스로 연다 — hover 와 같은 트리거)
+    fireEvent.focus(off);
+    expect((await screen.findAllByText('해당 일에는 외부 일정으로 인해 출강이 불가합니다')).length).toBeGreaterThan(0);
+    // 목록
+    const row = document.getElementById('day-2027-01-30')!;
+    expect(row).toHaveAttribute('data-unavailable');
+    expect(row).toHaveTextContent('해당 일에는 외부 일정으로 인해 출강이 불가합니다');
+    // 사유는 싣지 않는다 — 칸에는 날짜 + 상태 라벨, 목록에는 날짜 + 정해진 문장뿐
+    expect(off.textContent).toBe('30출강 불가');
+    expect(row.textContent).toBe('1월 30일 토요일해당 일에는 외부 일정으로 인해 출강이 불가합니다');
+    // 월 요약에 불가 날 수
+    expect(screen.getByText(/출강 불가 3일/)).toBeInTheDocument();
   });
 });
