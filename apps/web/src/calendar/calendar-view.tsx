@@ -173,11 +173,8 @@ export function CalendarView() {
               <ul className="flex min-w-0 flex-col gap-5">
                 {BY_DATE[iso].map((e) => (
                   <li key={e.key} data-event={e.courseId} className="flex min-w-0 list-none flex-col gap-1.5">
-                    <span className="font-mono text-caption tabular-nums text-fg-muted">
-                      {e.time.start} – {e.time.end}
-                    </span>
                     <h3 className="text-h3 font-bold text-fg-default">{e.course.title}</h3>
-                    <MetaLabel parts={[e.course.org ?? e.course.industry, e.course.target, e.course.tool]} />
+                    <MetaLabel parts={[e.course.org ?? e.course.industry, e.course.target]} />
                     <p className="text-body text-fg-body">{e.course.summary}</p>
                   </li>
                 ))}

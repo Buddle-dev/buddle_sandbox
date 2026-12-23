@@ -1,5 +1,7 @@
 # DATA — 모델 · API · 권한 · 동기화
 
+> **2026-12-23 갱신:** 공개 `/calendar` 는 날짜만 싣고 시간 · 도구 · 고유 과정명을 싣지 않는다(기준: `apps/web/src/calendar/schedule.ts` 문서 주석). 아래의 시간 표시는 소유자 전용 화면에만 해당한다.
+
 > Supabase(Postgres + Auth + RLS). 스키마는 `packages/schema`(zod)에 두고 프론트/서버 공유.
 
 ## 테이블
