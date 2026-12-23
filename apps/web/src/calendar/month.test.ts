@@ -25,19 +25,20 @@ describe('monthMatrix', () => {
 });
 
 const courses: Course[] = [
-  { id: 'a', title: 'A 과정', summary: 's', time: { start: '09:00', end: '18:00' }, sessions: [{ date: '2026-11-03' }, { date: '2026-11-01', time: { start: '08:00', end: '12:00' } }] },
-  { id: 'b', title: 'B 과정', summary: 's', time: { start: '08:30', end: '17:30' }, sessions: [{ date: '2026-11-03' }, { date: '2026-12-01' }] },
+  { id: 'a', title: 'A 과정', summary: 's', sessions: [{ date: '2026-11-03' }, { date: '2026-11-01' }] },
+  { id: 'b', title: 'B 과정', summary: 's', sessions: [{ date: '2026-11-03' }, { date: '2026-12-01' }] },
 ];
 
 describe('expandSchedule', () => {
-  it('회차를 날짜별 일정으로 펼치고 날짜 → 시작 시각 순으로 정렬, 회차 시간이 있으면 그걸 쓴다', () => {
+  it('회차를 날짜별 일정으로 펼치고 날짜 순, 같은 날은 과정 목록 순(시간은 공개하지 않는다)', () => {
     const ev = expandSchedule(courses);
-    expect(ev.map((e) => `${e.date} ${e.time.start} ${e.courseId}`)).toEqual([
-      '2026-11-01 08:00 a',
-      '2026-11-03 08:30 b',
-      '2026-11-03 09:00 a',
-      '2026-12-01 08:30 b',
+    expect(ev.map((e) => `${e.date} ${e.courseId}`)).toEqual([
+      '2026-11-01 a',
+      '2026-11-03 a',
+      '2026-11-03 b',
+      '2026-12-01 b',
     ]);
+    expect(ev[0]).not.toHaveProperty('time');
   });
 });
 

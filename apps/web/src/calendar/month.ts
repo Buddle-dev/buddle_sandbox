@@ -2,27 +2,24 @@
  * 캘린더 계산 — 순수 함수(날짜는 'YYYY-MM-DD' 문자열, 시간대 계산 없음).
  * 일정 데이터는 schedule.ts, 화면은 calendar-view.tsx.
  */
-export type TimeRange = { start: string; end: string };
-export type Session = { date: string; time?: TimeRange };
+/** 회차 — 날짜만. 시간은 공개하지 않는다(2026-12-23, 교육 추정 단서) */
+export type Session = { date: string };
 export type Course = {
   id: string;
-  /** 공개 표기 — 기업명 대신 일반화한 교육명 */
+  /** 공개 표기 — 일반화한 짧은 교육명(schedule.ts 허용 목록) */
   title: string;
-  /** 교육 내용 한두 문장 */
+  /** 일반화한 한 문장(schedule.ts 허용 목록) */
   summary: string;
-  /** 기업 고객사는 업종으로만 */
+  /** 기업 고객사는 넓은 업종으로만 */
   industry?: string;
   target?: string;
   /** 실명은 학교 · 지자체 · 공공기관만 */
   org?: string;
-  tool?: string;
-  time: TimeRange;
   sessions: Session[];
 };
 export type ScheduleEvent = {
   key: string;
   date: string;
-  time: TimeRange;
   courseId: string;
   course: Course;
 };
@@ -54,13 +51,13 @@ export function monthMatrix(ym: string): CalendarDay[][] {
   return weeks;
 }
 
-/** 과정의 회차를 날짜별 일정으로 펼친다 — 날짜, 시작 시각 순 */
+/** 과정의 회차를 날짜별 일정으로 펼친다 — 날짜 순, 같은 날은 과정 목록 순(안정 정렬) */
 export function expandSchedule(courses: readonly Course[]): ScheduleEvent[] {
   return courses
     .flatMap((course) =>
-      course.sessions.map((s) => ({ key: `${course.id}-${s.date}`, date: s.date, time: s.time ?? course.time, courseId: course.id, course })),
+      course.sessions.map((s) => ({ key: `${course.id}-${s.date}`, date: s.date, courseId: course.id, course })),
     )
-    .sort((a, b) => a.date.localeCompare(b.date) || a.time.start.localeCompare(b.time.start));
+    .sort((a, b) => a.date.localeCompare(b.date));
 }
 
 /** 그 달의 일정 수 · 교육한 날 수 · 과정 수 */

@@ -1,5 +1,7 @@
 # SCREENS — 화면·레이아웃 스펙
 
+> **2026-12-23 갱신:** 공개 `/calendar` 는 날짜만 싣고 시간 · 도구 · 고유 과정명을 싣지 않는다(기준: `apps/web/src/calendar/schedule.ts` 문서 주석). 아래의 시간 표시는 소유자 전용 화면에만 해당한다.
+
 > 값은 `design.md` 토큰 이름으로 적는다. 와이어프레임 참조는 `Wireframes.dc.html` 의 배지 id.
 > 공통: 헤더 = 상단 TopBar, **스크롤 0에서 투명**, 스크롤 후 glass base. 좌 `buddle`(Pretendard 700 lowercase) + 탭(블로그 · 캘린더, 활성 = accent/subtle-bg 알약) / 우 액션.
 

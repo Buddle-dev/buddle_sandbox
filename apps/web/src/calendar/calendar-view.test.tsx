@@ -27,7 +27,7 @@ describe('CalendarView', () => {
     fireEvent.click(screen.getByRole('button', { name: '다음 달' }));
     expect(screen.getByRole('heading', { level: 2, name: '2027년 1월' })).toBeInTheDocument();
     expect(screen.getByText('7일 · 7회 · 2과정')).toBeInTheDocument();
-    expect(document.getElementById('day-2027-01-19')).toHaveTextContent('13:00 – 16:00');
+    expect(document.getElementById('day-2027-01-19')!.textContent).not.toMatch(/\d{1,2}:\d{2}/);
     expect(screen.getByRole('button', { name: '다음 달' })).toBeDisabled();
   });
 
@@ -45,15 +45,17 @@ describe('CalendarView', () => {
     expect(scroll).toHaveBeenCalled();
   });
 
-  it('목록 — 시간 · 과정명 · 메타 라벨 · 교육 내용, 기업은 업종으로만', async () => {
+  it('목록 — 일반화한 과정명 · 메타 라벨 · 교육 내용, 시간 · 도구 없음, 기업은 넓은 업종으로만', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-11-01T01:00:00Z'));
     render(<CalendarView />);
     await screen.findByRole('heading', { level: 2, name: '2026년 11월' });
     const group = document.getElementById('day-2026-11-12')!;
-    expect(within(group).getByText('08:00 – 12:00')).toBeInTheDocument();
-    expect(within(group).getByRole('heading', { level: 3, name: 'Claude Code AI Agent 심화 과정' })).toBeInTheDocument();
-    expect(within(group).getByText('건설·상사 · Claude Code')).toBeInTheDocument();
+    // 시간 · 도구 · 고유 과정명 없이 일반화한 이름 + 넓은 업종만
+    expect(group.textContent).not.toMatch(/\d{1,2}:\d{2}/);
+    expect(within(group).getByRole('heading', { level: 3, name: 'AI 개발 실습 교육' })).toBeInTheDocument();
+    expect(within(group).getByText('건설')).toBeInTheDocument();
+    expect(document.getElementById('calendar-root')?.textContent ?? document.body.textContent).not.toMatch(/\d{1,2}:\d{2}/);
     expect(document.querySelectorAll('[data-day-group]')).toHaveLength(16);
   });
 });

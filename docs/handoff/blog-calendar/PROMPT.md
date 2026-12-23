@@ -1,5 +1,7 @@
 # PROMPT — apps/web 블로그 + 비공개 캘린더 구현
 
+> **2026-12-23 갱신:** 공개 `/calendar` 는 날짜만 싣고 시간 · 도구 · 고유 과정명을 싣지 않는다(기준: `apps/web/src/calendar/schedule.ts` 문서 주석). 아래의 시간 표시는 소유자 전용 화면에만 해당한다.
+
 > 이 프롬프트는 `buddle_sandbox` 루트에서 Claude Code에 그대로 붙여넣는다.
 > 긴 작업이므로 **Plan Mode로 Step별 계획을 먼저 뽑고 승인 후 실행**한다. 각 Step은 별도 세션(패키지 스코프)으로 쪼개도 된다.
 

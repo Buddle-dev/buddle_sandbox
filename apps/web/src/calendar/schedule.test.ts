@@ -16,12 +16,22 @@ const PRIVATE_WORDS: string[] = existsSync(LOCAL_LEAKS) ? JSON.parse(readFileSyn
 /** 저장소에 적어도 되는 일반 규칙 — 캘린더 원본 표기 습관([고객사] 접두) · 정산 메모 · 시범 강의 */
 const GENERIC_LEAKS = ['[', ']', '시급', '정산', '출근', '시범 강의'];
 
+/** 뭉그러뜨린 공개 표기의 허용 목록 — 새 일정도 이 안에서만 고른다(schedule.ts 문서 주석과 같다) */
+const GENERIC_TITLES = ['AI 활용 교육', 'AI 개발 실습 교육', 'AI 데이터 실습 교육'];
+const GENERIC_SUMMARIES = [
+  '생성형 AI를 업무에 활용해 보는 실습형 교육입니다.',
+  'AI 도구로 업무 자동화를 직접 만들어 보는 실습형 교육입니다.',
+  'AI 도구로 데이터를 다뤄 보는 실습형 교육입니다.',
+];
+const BROAD_INDUSTRIES = ['제조', '금융', '건설', '서비스', '공공'];
+const GENERIC_TARGETS = ['임원', '관리자', '임직원', '신입사원', '개발자', '학생'];
+
 /** apps/web/CLAUDE.md 규칙 5 — 메인 강사 단독으로 읽히는 표현 금지 */
 const FORBIDDEN_ROLE = ['가르칩니다', '강의했습니다', '담당', '출강'];
 
-describe('SCHEDULE (2026-11 ~ 2027-01, 마스킹 후 공개 데이터)', () => {
+describe('SCHEDULE (2026-11 ~ 2027-01, 마스킹 · 뭉그러뜨린 공개 데이터)', () => {
   // 화면에 나가는 문자열 필드 + id(번들에 실린다)만 이어 붙인다(JSON 문법의 [ ] 가 섞이지 않게)
-  const text = SCHEDULE.map((c) => [c.id, c.title, c.summary, c.industry, c.target, c.org, c.tool].filter(Boolean).join('\n')).join('\n');
+  const text = SCHEDULE.map((c) => [c.id, c.title, c.summary, c.industry, c.target, c.org].filter(Boolean).join('\n')).join('\n');
 
   it('원본 표기 습관([고객사] 접두) · 정산 메모가 없다', () => {
     for (const w of GENERIC_LEAKS) expect(text, w).not.toContain(w);
@@ -53,22 +63,35 @@ describe('SCHEDULE (2026-11 ~ 2027-01, 마스킹 후 공개 데이터)', () => {
     expect(SCHEDULE_MONTHS).toEqual(['2026-11', '2026-12', '2027-01']);
   });
 
-  it('2027-01 — 보직장 과정은 같은 과정에 4회 이어 붙고, 신입사원 과정은 업종 · 대상으로만(실명 없음)', () => {
-    const lead = SCHEDULE.find((c) => c.id === 'lead-multi-agent')!;
-    expect(lead.sessions.filter((s) => s.date.startsWith('2027-01')).map((s) => s.date)).toEqual([
-      '2027-01-04', '2027-01-08', '2027-01-11', '2027-01-13',
-    ]);
-    const rookie = SCHEDULE.find((c) => c.id === 'new-hire-ai')!;
-    expect(rookie).toMatchObject({ industry: '금융', target: '신입사원', time: { start: '09:00', end: '18:00' } });
-    expect(rookie.org).toBeUndefined();
-    expect(rookie.sessions).toEqual([
-      { date: '2027-01-14' },
-      { date: '2027-01-19', time: { start: '13:00', end: '16:00' } },
-      { date: '2027-01-20' },
-    ]);
+  it('2027-01 — 7회차가 날짜 그대로 옮겨졌다', () => {
+    const jan = expandSchedule(SCHEDULE).filter((e) => e.date.startsWith('2027-01')).map((e) => e.date);
+    expect(jan).toEqual(['2027-01-04', '2027-01-08', '2027-01-11', '2027-01-13', '2027-01-14', '2027-01-19', '2027-01-20']);
   });
 
-  it('보직장 과정 이름은 사용자가 정한 표기', () => {
-    expect(SCHEDULE.map((c) => c.title)).toContain('보직장 멀티 에이전트 교육 (Claude Code)');
+  /**
+   * 뭉그러뜨리기(2026-12-23 사용자 요청) — "어느 기업의 무슨 교육인지" 추정할 수 없게.
+   * 시간 · 도구 · 고유한 과정명 · 내용 세부 · 회사 고유 직급명 · 좁은 업종을 싣지 않는다.
+   */
+  it('시간을 싣지 않는다(과정 · 회차 모두)', () => {
+    for (const c of SCHEDULE) {
+      expect(c, c.id).not.toHaveProperty('time');
+      for (const s of c.sessions) expect(Object.keys(s), `${c.id} ${s.date}`).toEqual(['date']);
+    }
+  });
+
+  it('교육명 · 내용은 일반화한 짧은 목록에서만 고른다, 도구는 싣지 않는다', () => {
+    for (const c of SCHEDULE) {
+      expect(GENERIC_TITLES, c.title).toContain(c.title);
+      expect(GENERIC_SUMMARIES, c.summary).toContain(c.summary);
+      expect(c, c.id).not.toHaveProperty('tool');
+    }
+  });
+
+  it('업종은 넓은 분류, 대상은 일반 직급, id 는 내용을 드러내지 않는다', () => {
+    for (const c of SCHEDULE) {
+      if (c.industry) expect(BROAD_INDUSTRIES, c.industry).toContain(c.industry);
+      if (c.target) expect(GENERIC_TARGETS, c.target).toContain(c.target);
+      expect(c.id).toMatch(/^course-\d+$/);
+    }
   });
 });
