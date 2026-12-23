@@ -4,6 +4,32 @@
 > 기록 대상: qa-verifier 지적 사항, 개발 중 스스로 발견한 버그, 컨벤션 위반(토큰 하드코딩·경계·커밋 규칙), 재현 안 되는 간헐 이슈, 의도적으로 미룬 결함.
 > 형식: `[상태] 증상 → 원인 → 조치(커밋)`. 상태는 `fixed` / `open` / `deferred` / `wontfix` / `flaky`.
 
+## 2026-12-23 — 멘토링 스크롤 캐러셀 (PR feat/mentoring-carousel)
+범위: `sections/mentoring.tsx`(MentoringStack → MentoringCarousel) · `fx/carousel.ts`(+테스트, `fx/stack` 삭제) · `globals.css` .landing-carousel-* · apps/web/CLAUDE.md · structure.md.
+
+### 사용자 요청
+- 멘토링 카드가 겹쳐 쌓여 나오는 대신, 섹션 전체에 캐러셀을 두고 스크롤할 때마다 한 장씩 슬라이드되며 나오게.
+
+### 구현 메모
+- expanded(≥1024) · reduced-motion 아님 → 섹션 400svh(머무는 화면 100 + 장당 60svh) + sticky 스테이지. 진행도를 5 등분해 장 번호를 정하고, 장이 바뀔 때만 상태가 바뀌어 트랙이 `--bs-motion-spring`(560ms) 으로 한 번 미끄러진다. 진행도에 붙여 끌지 않는다 — 중간에 멈춰도 장이 반쯤 걸치지 않는다.
+- 스크롤은 가로채지 않는다(규칙 3). 페이지 버튼은 그 장 구간 가운데로 smooth 스크롤(앵커 이동 취급).
+- 접근성: region `aria-roledescription=carousel`, 장마다 group `slide` "i / n", 페이지 버튼 `aria-current`. 모든 장 글은 DOM 에 있다(크롤러 · 스크린리더).
+- compact · medium · reduced-motion 은 기존 번호 목록 그대로(모바일에서 400svh 고정 구간은 무겁다).
+
+### 개발 중 발견
+- [fixed] 다음 장 미리보기가 콘텐츠 폭(1120)에서 칼같이 잘렸다 → 스테이지의 overflow-x-clip 을 섹션으로 올려 화면 끝까지 보이게. clip 은 스크롤 컨테이너를 만들지 않아 sticky 가 유지된다.
+- [note] Browser pane 이 숨겨진 상태에서는 rAF 가 돌지 않아 장이 안 넘어가는 것처럼 보였다 — 코드 문제 아님. headless Playwright 로 대신 실측.
+
+### qa-verifier 판정
+- **PASS**(HIGH 0 · MEDIUM 1 · LOW 4)
+  - [fixed · MEDIUM] landing-v2 handoff README 가 스택을 현재처럼 설명 → 교체 메모 추가.
+  - [fixed · LOW] 규칙 3 에 페이지 버튼 smooth scrollTo 를 앵커 이동으로 본다고 명시.
+  - [wontfix · LOW] 멀리 떨어진 버튼을 누르면 지나가는 장마다 트랙 전환이 시작된다 — 스크롤을 따라가는 자연스러운 동작. `0${n}` 표기는 10개 미만 전제(목록과 같음).
+  - [deferred · LOW] scroll-driver.tsx 주석이 폐지된 scroll-snap 을 언급 — 이번 범위 밖.
+
+### 실측 (Playwright, 1024 다크 · 1280 · 1440)
+- 진행도 0 / .1 / .3 / .5 / .7 / .9 / 1 → 장 0 0 1 2 3 4 4. 활성 장 왼쪽 위치 고정, 스테이지가 뷰포트 안. 4번째 버튼 클릭 → 장 3. 가로 스크롤 0. 768 은 목록.
+
 ## 2026-12-11 — 3D 히어로(행성) 제거 (PR feat/remove-hero-3d)
 범위: `src/landing/three/*` 삭제 · `fx/theme-mix` 삭제 · `sections/hero.tsx` 캔버스 열 제거(히어로는 한 열) · `three` · `@react-three/fiber` · `@react-three/drei` · `@types/three` 의존성 제거 · next.config optimizePackageImports 정리 · apps/web/CLAUDE.md 규칙 2 · 4 · 6 · structure.md 갱신.
 

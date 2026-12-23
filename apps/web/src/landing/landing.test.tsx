@@ -178,20 +178,35 @@ describe('Landing — 10섹션', () => {
     expect(document.querySelector('#top canvas, [data-slot="hero-canvas"]')).toBeNull();
     expect(document.querySelector('#top [data-slot="hero-video"]')).not.toBeNull();
     expect(document.querySelectorAll('[data-reveal]').length).toBeGreaterThan(10);
-    // 멘토링 v2.1 — expanded 에서만 sticky 스택 스테이지 + 카드 5
-    const stage = document.querySelector('#mentoring [data-stack]');
-    expect(stage).not.toBeNull();
-    const cards = document.querySelectorAll<HTMLElement>('#mentoring [data-stack-card]');
-    expect(cards).toHaveLength(5);
+    // 멘토링 캐러셀(2026-12-23) — expanded 에서만 sticky 스테이지 + 가로 트랙 + 장 5 + 페이지 버튼 5. 겹치는 스택은 없다
+    expect(document.querySelector('#mentoring [data-stack]')).toBeNull();
+    const carousel = document.querySelector<HTMLElement>('#mentoring [data-carousel]')!;
+    expect(carousel).not.toBeNull();
+    expect(carousel).toHaveAttribute('aria-roledescription', 'carousel');
+    const slides = carousel.querySelectorAll<HTMLElement>('[data-carousel-slide]');
+    expect(slides).toHaveLength(5);
+    expect(slides[2]).toHaveAttribute('aria-roledescription', 'slide');
+    expect(slides[2]).toHaveAttribute('aria-label', '3 / 5');
+    // 모든 장의 글은 DOM 에 있다(크롤러 · 스크린리더)
+    for (const m of LANDING.mentoring.items) expect(within(carousel).getByText(m.title)).toBeInTheDocument();
+    expect(carousel.querySelectorAll('[data-carousel-slide][data-active]')).toHaveLength(1);
+    const dots = within(carousel).getAllByRole('button');
+    expect(dots).toHaveLength(5);
+    expect(dots.filter((d) => d.getAttribute('aria-current') === 'true')).toHaveLength(1);
+    // 페이지 버튼 → 그 장 구간으로 부드럽게 스크롤
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    fireEvent.click(dots[3]);
+    expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ behavior: 'smooth' }));
+    scrollTo.mockRestore();
     scrollStore.set(0.5, 1234);
     await new Promise((r) => setTimeout(r, 50));
-    expect(cards[0].style.opacity).toBe('1');
+    expect(carousel.querySelectorAll('[data-carousel-slide][data-active]')).toHaveLength(1);
     spy.mockRestore();
   });
 
-  it('compact·medium(<1024) — 멘토링은 스택 없이 번호 목록(5)', () => {
+  it('compact·medium(<1024) — 멘토링은 캐러셀 없이 번호 목록(5)', () => {
     render(<Landing />);
-    expect(document.querySelector('#mentoring [data-stack]')).toBeNull();
+    expect(document.querySelector('#mentoring [data-carousel]')).toBeNull();
     expect(document.querySelectorAll('#mentoring [data-slot="mentoring-list"] > li')).toHaveLength(5);
     for (const m of LANDING.mentoring.items) expect(screen.getByText(m.title)).toBeInTheDocument();
   });
