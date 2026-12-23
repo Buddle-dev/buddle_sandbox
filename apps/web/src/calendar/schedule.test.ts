@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { expandSchedule, monthStats } from './month';
-import { SCHEDULE, SCHEDULE_MONTHS } from './schedule';
+import { CALENDAR_COPY, SCHEDULE, SCHEDULE_MONTHS, UNAVAILABLE_DATES } from './schedule';
 
 /**
  * 공개 저장소 · 공개 페이지 — 기업 고객사 실명과 그 단서가 새지 않는다.
@@ -60,7 +60,7 @@ describe('SCHEDULE (2026-11 ~ 2027-01, 마스킹 · 뭉그러뜨린 공개 데�
     expect(monthStats(ev, '2026-11').sessions).toBe(16);
     expect(monthStats(ev, '2026-12').sessions).toBe(18);
     expect(monthStats(ev, '2027-01').sessions).toBe(7);
-    expect(SCHEDULE_MONTHS).toEqual(['2026-11', '2026-12', '2027-01']);
+    expect(SCHEDULE_MONTHS).toEqual(['2026-11', '2026-12', '2027-01', '2027-02', '2027-03']);
   });
 
   it('2027-01 — 7회차가 날짜 그대로 옮겨졌다', () => {
@@ -93,5 +93,19 @@ describe('SCHEDULE (2026-11 ~ 2027-01, 마스킹 · 뭉그러뜨린 공개 데�
       if (c.target) expect(GENERIC_TARGETS, c.target).toContain(c.target);
       expect(c.id).toMatch(/^course-\d+$/);
     }
+  });
+
+  /** 출강 불가 날(2026-12-23 사용자 요청) — 사유 없이 날짜만, 화면은 비활성 + 툴팁 문구 하나 */
+  it('출강 불가 날은 날짜만(사유 없음), 정렬 · 중복 없음, 교육 날과 겹치지 않고, 범위 안의 달에 있다', () => {
+    expect(UNAVAILABLE_DATES).toEqual([
+      '2027-01-29', '2027-01-30', '2027-01-31', '2027-02-01', '2027-02-02', '2027-02-03', '2027-02-19', '2027-03-12',
+    ]);
+    for (const d of UNAVAILABLE_DATES) expect(typeof d).toBe('string');
+    const lecture = new Set(expandSchedule(SCHEDULE).map((e) => e.date));
+    for (const d of UNAVAILABLE_DATES) {
+      expect(lecture.has(d), d).toBe(false);
+      expect(SCHEDULE_MONTHS as readonly string[], d).toContain(d.slice(0, 7));
+    }
+    expect(CALENDAR_COPY.unavailable).toBe('해당 일에는 외부 일정으로 인해 출강이 불가합니다');
   });
 });
