@@ -113,6 +113,10 @@ export function Teaching() {
         <>
           <span className="block font-semibold text-fg-body">{t.roleNote}</span>
           <span className="mt-1 block">{t.policy}</span>
+          {/* 역량 표기 — 지난 참여(위)와 앞으로 맡을 수 있는 역할을 나눠 보여 준다 */}
+          <span data-slot="lead-note" className="mt-5 block border-l-2 border-accent-default pl-4 text-body font-semibold text-fg-default">
+            {t.leadNote}
+          </span>
         </>
       }
       className="py-28"

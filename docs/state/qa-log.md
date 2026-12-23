@@ -4,6 +4,26 @@
 > 기록 대상: qa-verifier 지적 사항, 개발 중 스스로 발견한 버그, 컨벤션 위반(토큰 하드코딩·경계·커밋 규칙), 재현 안 되는 간헐 이슈, 의도적으로 미룬 결함.
 > 형식: `[상태] 증상 → 원인 → 조치(커밋)`. 상태는 `fixed` / `open` / `deferred` / `wontfix` / `flaky`.
 
+## 2026-12-23 — 커리큘럼 설계 · 메인 강의 역량 표기 (PR feat/lead-instructor-copy)
+범위: `content/landing.ts`(히어로 셋째 줄 · 교육 이력 leadNote · 전문 분야 칩 · 문의) · `sections/teaching.tsx`(leadNote 강조 블록) · `shell/site.ts` 태그라인 · `seo/site.ts` 설명 · apps/web/CLAUDE.md 규칙 5.
+
+### 사용자 요청
+- 경력이 기술 강사(보조 · 실습)뿐이라 메인 강사 어필이 약하다 → 이 경험으로 커리큘럼 설계 · 메인 강의도 가능하다는 걸 알리고 머지까지.
+
+### 판단
+- 규칙 5(지난 과정을 메인 강사로 읽히게 쓰지 않는다)는 사실 보호라 유지. 대신 "맡을 수 있습니다" 형태의 **앞으로의 역량**으로 쓰고, 근거는 기존 값만 — 참여 과정 수 51(숫자 섹션과 같은 상수 `COURSE_COUNT`) · NCS 확인강사(정보기술개발, 자격증 목록에 이미 있음). 새 수치 없음.
+- 교육 이력 lead 에 "지난 참여"(roleNote) 바로 아래 "앞으로 맡을 수 있는 역할"(leadNote)을 accent 왼쪽 선으로 나눠 보여 준다.
+
+### qa-verifier 판정
+- **PASS**(HIGH 0 · MEDIUM 1 · LOW 3)
+  - [fixed · MEDIUM] 헤더 태그라인이 '기술' 을 빼고 커리큘럼 설계를 현재 직함처럼 적었다(전 페이지 노출, roleNote 없음) → '기술 강사 · 멘토 · 커리큘럼 설계 가능'.
+  - [fixed · LOW] 히어로 셋째 줄 근거가 멘토링뿐으로 읽혔다 → "여러 과정의 현장에서 쌓은 경험", "눈높이를 맞춰" 복원.
+  - [wontfix · LOW] 문의 제목은 현재형 제안이지만 본문이 "맡을 수 있어요" 로 받친다.
+  - [checked · LOW] OG 이미지(app/og.png/route.tsx)는 SITE.name · SITE.role("Frontend Developer · AX Instructor")만 그린다 — 바뀐 문구 없음.
+
+### 테스트
+- landing.test "역량 표기": leadNote 에 커리큘럼 설계 · 메인 강의 · "수 있습니다/수 있어요" · 51개 과정 · NCS 확인강사, roleNote 유지, 히어로 · 문의에도 문구. 기존 금지 표현 테스트(가르칩니다 · 강의했습니다 · 출강 · 과정을 짭니다 등) 그대로 통과.
+
 ## 2026-12-23 — 멘토링 스크롤 캐러셀 (PR feat/mentoring-carousel)
 범위: `sections/mentoring.tsx`(MentoringStack → MentoringCarousel) · `fx/carousel.ts`(+테스트, `fx/stack` 삭제) · `globals.css` .landing-carousel-* · apps/web/CLAUDE.md · structure.md.
 

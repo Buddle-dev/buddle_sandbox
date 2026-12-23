@@ -6,8 +6,8 @@ import { LANDING } from '../landing/content/landing';
  */
 export const MASTHEAD = {
   brand: 'Buddle',
-  /** 역할 표기 규칙(apps/web 규칙 5): 메인 강사로 읽히지 않게 */
-  tagline: [LANDING.hero.role, '기업 · 기관 AI 교육의 기술 강사이자 멘토'],
+  /** 역할 표기 규칙(apps/web 규칙 5): 지난 과정을 메인 강사로 읽히게 쓰지 않는다 — 역량(커리큘럼 설계)은 적는다 */
+  tagline: [LANDING.hero.role, '기업 · 기관 AI 교육 기술 강사 · 멘토 · 커리큘럼 설계 가능'],
   links: [
     { label: '소개', href: '/' },
     { label: '블로그', href: '/blog' },
