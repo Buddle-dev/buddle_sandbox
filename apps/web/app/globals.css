@@ -231,22 +231,14 @@ html {
     transform var(--bs-motion-surface) var(--ease-bs);
 }
 
-/* 멘토링 스택 카드 — transform/opacity 는 JS(fx/stack), 전환만.
-   겹쳐 쌓이므로 유리(반투명)면 아래 카드 글자가 비친다(1280 실측) → slash 처럼 불투명 페이지색 + blur 없음 */
-.landing-stack-card {
+/* 멘토링 캐러셀 — 장이 바뀔 때 트랙이 한 번 미끄러지고(스프링 길이 · 기본 감속), 장은 크기 · 투명도만 바뀐다 */
+.landing-carousel-track {
+  transition: transform var(--bs-motion-spring) var(--ease-bs);
+}
+.landing-carousel-slide {
   transition:
-    transform 320ms var(--ease-bs),
-    opacity 320ms var(--ease-bs);
-}
-.landing-stack-card [data-slot="card"] {
-  background-color: var(--bs-color-bg-page);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-@media (hover: hover) and (pointer: fine) {
-  .landing-stack-card [data-slot="card"]:hover {
-    background-color: var(--bs-color-bg-inverse);
-  }
+    opacity var(--bs-motion-spring) var(--ease-bs),
+    scale var(--bs-motion-spring) var(--ease-bs);
 }
 
 /* 히어로 배경 영상(시안 D) — 아래 40% 마스크, 좌측 흰 막, reduced-motion 은 포스터만 */
@@ -374,8 +366,8 @@ html {
     transition: opacity var(--bs-motion-control) linear;
   }
   .landing-word { opacity: 1; }
-  .landing-stack-card, .landing-magnet { transform: none !important; }
-  .landing-stack-card { opacity: 1 !important; }
+  .landing-magnet { transform: none !important; }
+  .landing-carousel-track, .landing-carousel-slide { transition: none; }
   .landing-stars, .landing-drift, .landing-caret, .landing-row-in { animation: none; }
   .landing-caret { opacity: 1; }
   .landing-spark { clip-path: none; transition: none; }
