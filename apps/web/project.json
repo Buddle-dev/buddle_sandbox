@@ -38,6 +38,7 @@
     "test": {
       "executor": "@nx/vitest:test",
       "outputs": ["{options.reportsDirectory}"],
+      "inputs": ["default", "^production", "{workspaceRoot}/apps/games/vercel.json"],
       "options": { "config": "apps/web/vite.config.ts" }
     }
   }

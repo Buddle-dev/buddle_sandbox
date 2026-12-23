@@ -1,0 +1,31 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "game-space-kart",
+  "root": "apps/game-space-kart",
+  "sourceRoot": "apps/game-space-kart/src",
+  "projectType": "library",
+  "tags": ["scope:games", "type:feature"],
+  "targets": {
+    "dev": {
+      "executor": "nx:run-commands",
+      "options": { "cwd": "apps/game-space-kart", "command": "vite --port 5180 --strictPort" }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": ["default"],
+      "options": { "cwd": "apps/game-space-kart", "command": "node test/sim.ts" }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "outputs": ["{options.outputFile}"],
+      "options": { "lintFilePatterns": ["apps/game-space-kart/**/*.ts"] }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": ["default"],
+      "options": { "cwd": "apps/game-space-kart", "command": "tsc --noEmit -p tsconfig.json" }
+    }
+  }
+}

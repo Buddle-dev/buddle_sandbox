@@ -16,7 +16,7 @@
 - **한 프로젝트 안에서 depth 5 를 넘기지 않는다** (`packages/ui/src/components/button.tsx` = 4). 더 깊어지면 패키지를 쪼갠다.
 - 테스트·스토리는 구현 파일 옆에 둔다: `button.tsx` `button.test.tsx` `button.stories.tsx`. 공용 테스트 설정만 `tests/`.
 - 패키지 이름(npm)은 `@sandbox/<폴더명>`. import 는 `@sandbox/ui`, `@sandbox/ui/components/button`, CSS 는 `@sandbox/tokens/index.css`.
-- 경계 태그(`project.json` `tags`)는 필수: `scope:web|ui|shared` + `type:app|feature|ui|util`. 없으면 ESLint 경계 규칙이 조용히 통과한다.
+- 경계 태그(`project.json` `tags`)는 필수: `scope:web|games|ui|shared` + `type:app|feature|ui|util`. 없으면 ESLint 경계 규칙이 조용히 통과한다.
 
 ## 현재 트리 (2026-11-01, depth 4까지)
 
@@ -53,6 +53,10 @@ buddle_sandbox/
 │  │  ├─ CLAUDE.md · project.json · package.json · tsconfig.json · vite.config.ts
 │  │  ├─ src/comment.ts · index.ts
 │  │  └─ tests/comment.test.ts
+│  ├─ game-catalog/              @sandbox/game-catalog — 게임 목록(slug · 제목 · rev) + 비밀 링크 id 계산(HMAC). web 목록과 zone 빌드가 공유 (scope:shared type:util, 2026-12-23)
+│  │  ├─ CLAUDE.md · project.json · package.json · tsconfig.json · vite.config.ts
+│  │  ├─ src/catalog.ts · game-id.ts · index.ts
+│  │  └─ tests/game-id.test.ts
 │  ├─ tokens/                    @sandbox/tokens — design.md → CSS 변수 + Tailwind @theme (scope:shared type:util)
 │  │  ├─ CLAUDE.md · README.md · project.json · package.json · tsconfig.json · vite.config.ts
 │  │  ├─ src/
@@ -93,6 +97,9 @@ buddle_sandbox/
 │     ├─ src/seo/                site(SITE · 절대 URL SSOT) · metadata(canonical · OG · 트위터 · 소유 확인 env) · json-ld(schema.org) · rss · llms · token-colors(OG 용 토큰 읽기)
 │     ├─ src/shell/              palette-items.ts(⌘K 항목, 순수 함수) · clipboard.ts — 세 라우트 공통. 조립은 app/command-palette.tsx
 │     │  └─ landing.tsx          컴포지션
+│     ├─ proxy.ts                세션 쿠키 갱신(Next 16 middleware 후속). matcher: /games · /write · /login
+│     ├─ src/auth/               소유자 로그인: config · owner · safe-next · session(server-only)
+│     ├─ src/games/              /games 목록: links(공유 주소) · rewrites(zone rewrite) · game-list
 │     ├─ src/calendar/           schedule.ts(마스킹된 공개 일정 데이터) · month.ts(월 그리드 · 펼치기 · 통계, 순수 함수) · calendar-view.tsx
 │     ├─ src/blog/               types(PostSource) · posts(파일 원본 · 요약) · posts-filter(순수, 클라이언트 공용) · render(마크다운 → React, shiki) · blog-index · toc · format
 │     │  └─ editor/            노션식 에디터(꺼 둠, /write 전용 동적 import): access · can-write(server-only) · draft · autosave · store(IndexedDB) · templates · extensions · slash-items · slash-command · block-ops · block-handle · bubble-toolbar · property-panel · editor-app · editor-loader
@@ -113,6 +120,20 @@ buddle_sandbox/
 │     │  └─ landing.tsx          컴포지션
 │     └─ tests/setup.ts
 │
+├─ apps/
+│  ├─ games/                     @sandbox/games — games zone 조립. 메인과 따로 배포되는 정적 사이트 (scope:games type:app, 2026-12-23)
+│  │  ├─ CLAUDE.md · README.md(운영 켜는 절차) · project.json · package.json · tsconfig.json
+│  │  ├─ build.mjs               카탈로그 → 게임별 vite build(base=/games/<id>/) → dist/games/<id>/
+│  │  ├─ vercel.json             zone 응답 헤더 SSOT(noindex · no-referrer · CSP · 캐시)
+│  │  ├─ vite.config.ts          Vitest + `vite preview`(:5190, SPA 폴백 없음, vercel.json 헤더 재사용)
+│  │  ├─ src/build-plan.ts       순수 함수: 카탈로그 + 비밀값 → 빌드 목록
+│  │  └─ tests/build-plan.test.ts · vercel-headers.test.ts
+│  └─ game-space-kart/           @sandbox/game-space-kart — 「별똥별 그랑프리」 Vite + three.js SPA (scope:games type:feature, 2026-12-23)
+│     ├─ CLAUDE.md · README.md · project.json · package.json · tsconfig.json · vite.config.ts · index.html
+│     ├─ src/                    main · hud · audio · style.css · sim/(track · race — 화면 무관) · view/(three.js)
+│     ├─ public/models/*.glb · public/audio/*.ogg   (CC0)
+│     └─ test/sim.ts             Node 로 레이스 9판 규칙 검증
+│
 ├─ docs/archive/velog/          velog 공개 글 90편 원문(.md + index.json) — 블로그 이전의 가져오기 원본 · 백업. `tools/import-velog.mjs` 가 만든다
 └─ tools/
    ├─ import-velog.mjs           velog 공개 글 → docs/archive/velog (멱등)
@@ -127,6 +148,7 @@ buddle_sandbox/
 | `apps/web/` (생성됨) | 랜딩 `/` + 블로그 `/blog` + 캘린더 `/calendar`. Step 2~5 에서 `lib/supabase/`, `template.tsx` 추가 | `scope:web` `type:app` |
 | `apps/web-e2e/` | Playwright | `scope:web` `type:app` |
 | `packages/schema/` (생성됨, 2026-12-03) | zod 스키마 (프론트/서버 공유). 지금은 댓글 계약 | `scope:shared` `type:util` |
+| `apps/game-<slug>/` | 게임 하나 = 프로젝트 하나(프로젝트 안 depth 5 규칙 때문에 zone 안에 넣지 않는다). 추가 절차는 `apps/games/CLAUDE.md` | `scope:games` `type:feature` |
 | `packages/utils/` | 순수 유틸 | `scope:shared` `type:util` |
 | `supabase/` (생성됨, 2026-12-03) | 루트. `migrations/*.sql` · `tests/*.test.sql`(pgTAP) · `config.jsonc` · README(운영 켜는 절차). CLI 는 루트 devDependency `supabase` | (Nx 프로젝트 아님) |
 | `tools/` (생성됨) | 스크립트(캡처 등), 추후 Nx generators | — |

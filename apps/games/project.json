@@ -1,0 +1,41 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "games",
+  "root": "apps/games",
+  "sourceRoot": "apps/games/src",
+  "projectType": "application",
+  "tags": ["scope:games", "type:app"],
+  "implicitDependencies": ["game-space-kart"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": { "cwd": "apps/games", "command": "node build.mjs" }
+    },
+    "links": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": { "cwd": "apps/games", "command": "node build.mjs --links" }
+    },
+    "preview": {
+      "executor": "nx:run-commands",
+      "options": { "cwd": "apps/games", "command": "vite preview" }
+    },
+    "test": {
+      "executor": "@nx/vitest:test",
+      "outputs": ["{options.reportsDirectory}"],
+      "options": { "config": "apps/games/vite.config.ts" }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "outputs": ["{options.outputFile}"],
+      "options": { "lintFilePatterns": ["apps/games/**/*.ts", "apps/games/**/*.mjs"] }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": ["default", "^production"],
+      "options": { "cwd": "apps/games", "command": "tsc --noEmit -p tsconfig.json" }
+    }
+  }
+}

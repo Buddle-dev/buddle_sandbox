@@ -154,6 +154,35 @@ velog GraphQL ─ tools/import-velog.mjs ─▶ docs/archive/velog/*.md + index.
 
 ---
 
+## 1.7 games zone — 비밀 링크로 여는 게임 (2026-12-23 확정 · 구현)
+
+강의에서 쓸 AI 제작 게임을 같은 도메인 아래에 올린다. 사용자 기획(목록은 나만 · 게임은 링크로 · id 는 유추 불가)을 검증해 아래로 확정했다.
+
+### 결론
+| 주소 | 서빙 | 접근 |
+|---|---|---|
+| `/games` | apps/web (Next, 요청마다 서버 판정) | Supabase Auth + Google 로그인한 소유자(`OWNER_USER_ID`)만. 그 외 404 |
+| `/games/<id>/…` | games zone(`apps/games`, 정적 파일 · 별도 Vercel 프로젝트) ← web 의 rewrite | 주소를 아는 사람 누구나 |
+
+- **zone 분리의 이유는 트래픽이 아니다.** 게임은 서버 없는 정적 파일이라 접속이 몰려도 CDN 이 파일만 준다. 실익은 ① three.js 같은 큰 번들이 메인 사이트에 섞이지 않는다 ② 게임 배포가 블로그 배포와 독립 ③ 게임이 깨져도 메인이 안 깨진다. 같은 도메인 rewrite 라 전송량은 web 프로젝트의 CDN 을 지난다(게임 1회 로드 ≈ 9MB → Hobby 100GB/월 ≈ 1만 회).
+- **목록은 메인 zone 에 둔다.** 정적 zone 에는 서버가 없어 로그인 판정을 할 수 없다.
+- **id = HMAC-SHA256(`GAMES_ID_SECRET`, `"<slug>\n<rev>"`) 의 base64url 앞 22자(132비트).** 저장소가 공개라 id 를 파일에 둘 수 없다 → 순번을 암호화하는 대신 env 비밀값에서 계산한다. web(목록)과 zone(빌드)이 `@sandbox/game-catalog` 로 같은 값을 낸다. `rev` 를 올리면 그 게임만, 비밀값을 바꾸면 전부 폐기.
+- **비공개 링크 방식의 한계를 받아들인다.** 받은 사람이 다시 퍼뜨릴 수 있다. 보완: `X-Robots-Tag: noindex` · `Referrer-Policy: no-referrer` · 모든 에셋을 `/games/<id>/` 아래에(slug 로는 아무것도 안 열림) · rev 폐기.
+- **소유자 판정은 이메일이 아니라 Supabase user id.** `/write` 에디터 게이트와 같은 값(`OWNER_USER_ID`)을 쓴다.
+
+### 구현하며 확인한 것
+- Next 의 외부 rewrite 는 `next.config` 의 `headers()` 를 게임 응답에 붙이지 않는다(로컬 `next dev` 실측). 게임 응답의 보안 헤더는 zone 의 `vercel.json` 이 SSOT. web 의 `gameHeaders` 는 호스트가 붙여 주는 경우를 위한 같은 값의 사본이다.
+- `proxy.ts`(토큰 갱신)의 matcher 는 `/games` · `/write` · `/login` 뿐 — 랜딩 · 블로그는 여전히 정적 프리렌더(빌드 출력 ○/●).
+- 호스트 중립: zone 산출물은 평범한 정적 폴더(`dist/`)라 Cloudflare Pages · S3+CloudFront 로 옮겨도 `vercel.json` 헤더만 그 호스트 형식으로 옮기면 된다.
+
+### 알고 가는 것
+- 게임 JS 는 메인 사이트와 **같은 출처**에서 돈다(localStorage 공유, 소유자 브라우저에서는 `/games` 를 fetch 할 수 있음). 세션 쿠키는 httpOnly. 완전히 가르려면 게임을 다른 출처(서브도메인)로 옮겨야 하는데, 그러면 "같은 도메인" 요구와 충돌한다 — 대신 올리기 전 코드 검토를 규칙으로 뒀다(`apps/games/CLAUDE.md` 7).
+- 공유 주소는 끝 슬래시 없는 `/games/<id>` 다. web 이 `/games/<id>/` 를 308 로 정리한 뒤 zone 의 `/games/<id>/` 로 넘긴다.
+
+### 미룬 것
+- 실제 Google 로그인 왕복은 운영 키가 있어야 확인된다(절차 `apps/games/README.md`).
+- 게임별 접속 수 · 만료 시간 · 수강생별 링크는 없다. 필요해지면 zone 앞에 서명 검증(Edge)을 둔다.
+
 ## 2. 캘린더 — "주기적으로 .ics 넣기 vs 연동"
 
 ### 결론

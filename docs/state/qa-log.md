@@ -4,6 +4,49 @@
 > 기록 대상: qa-verifier 지적 사항, 개발 중 스스로 발견한 버그, 컨벤션 위반(토큰 하드코딩·경계·커밋 규칙), 재현 안 되는 간헐 이슈, 의도적으로 미룬 결함.
 > 형식: `[상태] 증상 → 원인 → 조치(커밋)`. 상태는 `fixed` / `open` / `deferred` / `wontfix` / `flaky`.
 
+## 2026-12-23 — games zone · 소유자 로그인 (브랜치 feat/games-zone)
+범위: `packages/game-catalog`(신규) · `apps/game-space-kart`(신규, ~/Documents/space-kart 이전) · `apps/games`(신규, zone 조립) · `apps/web` `src/auth/*` · `proxy.ts` · `app/login` · `app/api/auth/*` · `app/games` · `src/games/*` · `src/security/headers.ts` gameHeaders · `next.config.ts` rewrites · `eslint.config.mjs` scope:games · 루트 `package.json` overrides. 결정은 `docs/architecture.md` §1.7.
+
+### 사용자 요청
+- 강의용 AI 제작 게임을 같은 도메인의 별도 SPA(zone)로. `/games` 는 내 Google 계정만, 게임은 유추 못 할 id 주소로 공유, 첫 게임은 카트 게임. 기획이 맞는지도 검증.
+- 기획 검증 결과(사용자 승인): zone 분리는 맞지만 이유는 트래픽이 아니라 번들 · 배포 격리 / 목록은 서버가 있는 메인 zone 에 / 저장소가 공개라 id 는 순번 암호화가 아닌 env 비밀값 HMAC / 비공개 링크의 한계는 noindex · no-referrer · rev 폐기로 보완.
+
+### 개발 중 발견
+- [fixed] `npm install` ERESOLVE — postprocessing 6.39.6 의 peer 가 `three < 0.188` 인데 원본 게임은 0.188 로 검증됐다(pnpm 은 peer 를 막지 않는다) → 루트 `overrides` 로 원본 조합 유지. three 를 내리지 않았다.
+- [fixed] web typecheck TS5097 — `@sandbox/game-catalog` 가 Node 타입 스트리핑용으로 `.ts` 확장자 import 를 쓴다 → `apps/web/tsconfig.json` 에 `allowImportingTsExtensions`.
+- [fixed] 게임 경로 보안 헤더가 안 붙었다 → Next 서버는 **외부 rewrite 응답에 next.config headers() 를 붙이지 않는다**(dev · start 모두 실측). zone 의 `vercel.json` 을 SSOT 로 하고 로컬 미리보기도 같은 값을 보내게 했다. web 의 `gameHeaders` 는 사본, 두 값의 일치는 `headers.test.ts` 가 고정.
+- [fixed] 게임 소스의 절대 경로 3곳(`/audio/…` · `/models/…` · `/src/main.ts`)은 zone 의 `/games/<id>/` 아래에서 404 → `import.meta.env.BASE_URL` · 상대 경로. 원본 대비 바뀐 줄은 이 3줄뿐.
+- [flaky · 환경] 브라우저 pane 이 숨겨진 상태라 rAF 가 초당 2프레임으로 조절됐다 — 레이스가 멈춘 것처럼 보였지만 20초 뒤 경과 0:15 · 185km/h · 포털 통과를 확인. 프레임률 · 체감 성능은 이번에 재지 못했다.
+- [wontfix] 작업 트리에 세션 밖 변경(nx 22.7.10 범프 · nx.json analytics · storybook 핀)이 있었다. 게임 의존성 설치가 같은 lock 을 고쳐 갈라낼 수 없다 → 커밋에 함께 들어간다.
+
+### qa-verifier 판정
+- 1차 **FAIL**(HIGH 1 · MEDIUM 2 · LOW 10):
+  - [fixed · HIGH] `safeNext` 오픈 리다이렉트 — `//` 검사를 원문에만 하고 반환은 정규화된 pathname 이라 `/.//evil.example` · `/%2e//evil.example` · `/x/..//evil.example` 이 `//evil.example` 로 나왔다. `/login?next=…` 로 로그인한 소유자를 외부로 보낼 수 있었다 → 정규화된 경로에 `//` 가 있으면 거절, 재현 입력 8개 + 멱등 · 같은 출처 테스트 추가.
+  - [fixed · MEDIUM] 인증 조립 지점에 테스트가 없었다 → `src/auth/wiring.test.ts` 16개(getUser 사용 · env 개명 · /games 404 분기 · /login · callback · login · logout 의 리다이렉트 목적지).
+  - [fixed · MEDIUM] QA 로그 · 상태 원장 미갱신 → 이 절과 handoff.
+  - [fixed · LOW] `packages/game-catalog/project.json` 의 `$schema` 가 일괄 치환으로 깨져 있었다. 의미 없는 테스트 2개(HMAC 출력에 'space' 없음 · 중복 단언) → 독립 계산(openssl)한 알려진 벡터 테스트로 교체.
+  - [fixed · LOW] `gameHeaders` 주석이 실측과 반대였다. id 입력 표기("slug + rev" → `"<slug>\n<rev>"`) 문서 3곳.
+  - [fixed · LOW] 공유 주소 끝 슬래시 때문에 매번 308 → 슬래시 없는 `/games/<id>` 로. `requestOrigin` 이 `X-Forwarded-Host` 를 믿었다 → localhost 일 때만 host 를 쓰고 그 외엔 `SITE.url`.
+  - [fixed · LOW] 게임 CSP 폭 — 워커 없는 게임에 `worker-src blob:` · `connect-src data:` 가 열려 있었다 → 제거 후 브라우저에서 로딩 · 메뉴 표시 · 콘솔 CSP 위반 0 확인.
+  - [fixed · LOW] zone 빌드는 Node 22.18+ 가 필요한데 안내가 없었다 → `apps/games/package.json` engines 24.x + README.
+  - [fixed · LOW] `safeNext('/login/')` · `/LOGIN` 통과 → 소문자 · 끝 슬래시 정리 후 비교.
+  - [open · 설계] 게임 JS 가 메인 사이트와 같은 출처에서 돈다(localStorage 공유, 소유자 브라우저에서 `/games` fetch 가능). "같은 도메인" 요구와 맞바꾼 것 → 올리기 전 코드 검토를 규칙으로(`apps/games/CLAUDE.md` 7).
+- 재검증 **PASS**(HIGH 0 · MEDIUM 0 · LOW 6). `safeNext` 는 1차 입력 7개 + 고정 입력 약 130개 + 조합 퍼즈 60만 건에서 위반 0. 커밋 대상 118개 파일에 로컬 id · 비밀값 0건.
+  - [fixed · LOW] CSP 일치 테스트가 web 쪽에만 있어 `vercel.json` 만 고치면 affected 에 안 잡혔다 → games 쪽 테스트에 좁힌 지시어 고정 + web test 타깃 inputs 에 `vercel.json`.
+  - [fixed · LOW] logout 테스트가 `signOut` 호출을 세지 않았다 → 카운터 단언. 루트 CLAUDE.md 에 zone 빌드의 Node 22.18+ 표기.
+  - [deferred · LOW] `proxy.ts` · `/login` 비소유자 분기 · `/games` 목록 내용에 테스트 없음. 실제 세션 쿠키가 있어야 의미가 있어 Google 로그인 연결 때 같이.
+  - [deferred · LOW] `safeNext` 가 `/%6cogin` 처럼 인코딩된 `/login` · `/api` 를 통과시킨다 — Next 가 디코딩해 매칭하지 않아 404 로 끝나고 출처는 같다(무해).
+  - [wontfix · LOW] zone CSP 에 `upgrade-insecure-requests` 없음 — 로컬 미리보기(http)와 같은 값을 쓰려는 의도, HSTS 가 대신한다.
+
+### 미검증 (운영 키가 있어야 한다)
+- [open] 실제 Google 로그인 왕복 · callback 의 세션 쿠키 설정 · proxy 의 토큰 갱신. 더미 Supabase 주소로는 시작 리다이렉트(PKCE · HttpOnly 쿠키)와 실패 경로까지만 봤다.
+- [open] Vercel 동작: 외부 rewrite 응답에 web 헤더가 붙는지, zone 의 `trailingSlash` · 404 응답 헤더, rev 폐기 뒤 엣지 캐시.
+
+### 테스트
+- `nx run-many -t lint test typecheck` 7개 프로젝트 통과(web 282 · game-catalog 11 · games 8 · game-space-kart 레이스 9판 PASS). `nx build web`: `/` · `/blog` · `/calendar` 정적 유지, `/games` · `/login` · `/api/auth/*` 동적.
+- 로컬 통합(web :3000 → zone :5190): `/games/<id>` 200 · 게임 로딩 · 레이스 진행 · 모델 32 + 소리 3 요청이 전부 `/games/<id>/` 아래 / `/games/space-kart` · 틀린 id · zone 루트 404 / `/games` 는 우회 없으면 404.
+- 경계: game-space-kart 에서 `../../web/…` import → `@nx/enforce-module-boundaries` 오류 확인 후 원복.
+
 ## 2026-12-23 — 교육 일정: 출강 불가 날 비활성 + 툴팁 (PR feat/calendar-unavailable)
 범위: `src/calendar/schedule.ts`(UNAVAILABLE_DATES · 문구 · 달 범위 2027-03까지) · `calendar-view.tsx`(그리드 · 목록 · 월 요약) · 테스트 2개.
 
