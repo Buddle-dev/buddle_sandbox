@@ -13,6 +13,7 @@
 - **Phase 2b 완료** — 랜딩 v2 교체(영상 히어로 · 백자/흑유 3D · 10섹션 · ThemeToggle). 블로그·캘린더(PROMPT.md Step 2~5)는 라우트 자리만. 아래 "Phase 2b 결과".
 - **Phase 2d 완료** — 랜딩 v3 "사람이 만든 것처럼"(2026-11-10): 틀 재구성 · 1인칭 카피 · 강의 필터/스크럽/토글 · 커서 반응 · ⌘K 팔레트 · 라우트 전환 · 블로그/캘린더 안내 화면. 아래 "Phase 2d 결과".
 - **Phase 2c 완료** — 랜딩 v2.1 slash 모션(2026-11-08): display-xl 토큰 · 히어로 광선/캐럿/Clients · 숫자 스파크라인 · 강의 행 · 멘토링 sticky 스택. 아래 "Phase 2c 결과".
+- **games zone 구현(2026-12-23, 브랜치 `feat/games-zone`, 커밋 전)** — `/games`(소유자 전용 목록) + `/games/<id>`(정적 zone, 비밀 링크) + Supabase Auth · Google 로그인. 아래 "games zone (2026-12-23)".
 - **QA 원장** `docs/state/qa-log.md` — 버그·컨벤션·미룬 결함 히스토리(2026-11-01 신설). PR/푸시마다 갱신.
 - **lefthook 켜짐** — 커밋 시 affected lint/test/typecheck 가 실제로 돈다.
 - 핸드오프 번들 `docs/handoff/blog-calendar/` (README → SCREENS → STATES → DATA → PROMPT). 블로그·캘린더 작업의 스펙.
@@ -28,6 +29,31 @@
 | 2a 랜딩 | **완료** | `apps/web` Next 16 + 이력서 기반 랜딩 9섹션 + Three.js 달항아리 리그 + `/blog` `/calendar` 자리 |
 | 2b 랜딩 v2 | **완료** | 영상 히어로 + 백자/흑유 테마별 3D + 10섹션 + LazySection + ThemeToggle(packages/ui) |
 | 2c 랜딩 v2.1 | **완료** | slash.page 역설계 4기법 이식 — `fx/{shards,sparkline,stack}` 순수 함수 + 테스트 18, `display-xl` 토큰 |
+
+## games zone (2026-12-23)
+결정 · 근거는 `docs/architecture.md` §1.7, 운영 켜는 절차는 `apps/games/README.md`, 버그 · QA 는 `docs/state/qa-log.md` 2026-12-23 절.
+
+### 한 것
+- `packages/game-catalog` — 카탈로그 + `gameId`(HMAC, id 는 저장소에 없다). `apps/game-space-kart` — 카트 게임 이전. `apps/games` — zone 조립(`build.mjs` · `vercel.json` · 미리보기 :5190).
+- `apps/web` — `src/auth/`(Supabase Auth + Google, httpOnly 세션 쿠키) · `proxy.ts`(갱신 전용, matcher 3개) · `/login` · `/api/auth/*` · `/games` 목록 · zone rewrite. `/write` 게이트의 자리표시 `getSessionUserId` 를 실제 구현으로 교체, env `BLOG_OWNER_USER_ID` → `OWNER_USER_ID`.
+- 경계 태그 `scope:games` 신설.
+
+### 사용자가 해야 하는 것 (계정 작업 — 하기 전에는 운영에서 /games · 게임 주소 모두 404)
+1. `GAMES_ID_SECRET` 생성 → Vercel 두 프로젝트(web · games)에 같은 값.
+2. Vercel 에 games 프로젝트 추가(Root `apps/games`) → 그 주소를 web 의 `GAMES_ZONE_URL` 로.
+3. Google OAuth 클라이언트 → Supabase Google 공급자 · Redirect URL 등록, web 에 `SUPABASE_PUBLISHABLE_KEY`.
+4. 한 번 로그인 → Supabase Users 의 내 UID 를 `OWNER_USER_ID` 로 → 재배포.
+
+### 운영 반영 진행 (2026-12-24)
+- `feat/games-zone` 을 `origin/master`(PR #15 까지)에 rebase. 충돌은 `docs/state/qa-log.md` 한 곳. `feat/remove-hero-3d` 는 PR #10 으로 이미 머지돼 PR 범위는 games zone 커밋뿐이다.
+- 사전 조사(로그인 왕복 · Vercel · 누출 · Supabase, 4갈래 + 반박 검증)로 배포 전 고칠 것 5건을 고쳤다 — qa-log 2026-12-24 절.
+- 운영 실측: `/api/health` `db: disabled` · `/login` 404 → **Supabase 운영 프로젝트가 web 에 연결돼 있지 않다.** 위 3번 앞에 「Supabase 프로젝트 만들기 + `SUPABASE_URL`」 이 추가된다(`apps/games/README.md` 3번 표).
+- 로컬 `fix/games-404`(다른 세션, 워크트리 `distracted-bardeen-104f4c`)는 rebase 전 커밋 위에 있고 `feat/error-pages`(PR #16)와 짝이다. `apps/games/build.mjs` 의 404 쓰기 줄이 이 브랜치와 겹친다 — 그쪽을 rebase 할 때 `blankPages()` 를 살린다.
+
+### 남긴 것
+- 실제 Google 로그인 왕복과 Vercel 에서의 rewrite · 헤더 동작은 미검증(qa-log "미검증").
+- 로컬 전용 파일 `apps/web/.env.local` · `apps/games/.env.local`(테스트 비밀값, gitignore) — `OWNER_DEV_BYPASS=1` 이 켜져 있다.
+- 원본 `~/Documents/space-kart` 는 그대로 뒀다. 이제 원본은 `apps/game-space-kart` 다.
 
 ## Phase 2d 결과 — 랜딩 v3 (2026-11-10)
 스펙 · 표 · 결정은 `docs/handoff/landing-v2/README.md` "v3" 절. 버그 · QA 는 `docs/state/qa-log.md` 2026-11-10 절.

@@ -1,0 +1,11 @@
+{
+  "name": "@sandbox/game-catalog",
+  "version": "0.0.0",
+  "private": true,
+  "description": "게임 목록(slug · 제목 · rev)과 비밀 링크 id 계산 — web 목록과 games zone 빌드가 같은 id 를 내도록 공유",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  }
+}

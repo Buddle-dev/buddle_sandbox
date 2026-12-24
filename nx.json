@@ -55,5 +55,6 @@
         "^production"
       ]
     }
-  }
+  },
+  "analytics": true
 }

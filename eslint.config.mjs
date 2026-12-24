@@ -41,6 +41,8 @@ export default [
             // ui 는 shared 까지만. 앱(scope:web)을 역참조할 수 없다.
             { sourceTag: 'scope:ui', onlyDependOnLibsWithTags: ['scope:ui', 'scope:shared'] },
             { sourceTag: 'scope:web', onlyDependOnLibsWithTags: ['scope:web', 'scope:ui', 'scope:shared'] },
+            // games zone(게임 · zone 조립)은 메인 앱(scope:web)을 참조할 수 없다 — 따로 배포된다.
+            { sourceTag: 'scope:games', onlyDependOnLibsWithTags: ['scope:games', 'scope:ui', 'scope:shared'] },
 
             // --- type: 계층 방향 (app -> feature -> ui -> util), 역방향 금지 ---
             { sourceTag: 'type:app', onlyDependOnLibsWithTags: ['type:feature', 'type:ui', 'type:util'] },

@@ -34,6 +34,16 @@
         "3100"
       ],
       "port": 3100
+    },
+    {
+      "name": "games-preview",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "nx",
+        "preview",
+        "games"
+      ],
+      "port": 5190
     }
   ]
 }

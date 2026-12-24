@@ -41,6 +41,11 @@ SUPABASE_TEST_URL=http://127.0.0.1:54321 SUPABASE_TEST_SECRET_KEY=… SUPABASE_T
    - `https://buddle.it.kr/api/health` → `{"ok":true,"db":"ok"}`
    - 아무 글 아래에서 댓글 남기기 · 수정 · 삭제
 
+## 로그인(Auth) — 소유자 전용 화면(/games · /write)
+DB 스키마는 필요 없다(Supabase Auth 의 `auth.users` 만 쓴다). 켜는 절차는 `apps/games/README.md` 4~5번.
+- env: `SUPABASE_PUBLISHABLE_KEY`(publishable 키 — 세션 쿠키 클라이언트용. secret 키를 넣으면 로그인이 꺼진다) · `OWNER_USER_ID`(내 User UID).
+- Google 로 누구나 로그인은 되지만(`auth.users` 에 행이 생긴다) user id 가 `OWNER_USER_ID` 와 다르면 아무것도 열리지 않는다. 가입 자체를 막고 싶으면 Authentication → Sign In / Providers 에서 "Allow new users to sign up" 을 내 계정을 만든 뒤 끈다.
+
 ## 휴면 방지
 무료 티어는 7일 동안 요청이 없으면 일시정지된다. `apps/web/vercel.json` 의 Cron 이 매일 03:00 KST(18:00 UTC)에 `/api/health` → `public.health()` 를 부른다.
 
