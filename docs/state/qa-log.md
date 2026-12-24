@@ -4,6 +4,30 @@
 > 기록 대상: qa-verifier 지적 사항, 개발 중 스스로 발견한 버그, 컨벤션 위반(토큰 하드코딩·경계·커밋 규칙), 재현 안 되는 간헐 이슈, 의도적으로 미룬 결함.
 > 형식: `[상태] 증상 → 원인 → 조치(커밋)`. 상태는 `fixed` / `open` / `deferred` / `wontfix` / `flaky`.
 
+## 2026-12-24 — 오류 화면: 404 · 500 (feat/error-pages)
+범위: `app/not-found.tsx` · `app/error.tsx` · `app/global-error.tsx` · `src/errors/` · `public/status/` · `app/write` 메타.
+
+### 사용자 요청
+- Next 기본 404(영문)만 나온다 → 친근한 구어체로. 500 은 「페이지에 오류가 있어 해결 중이에요」 + 메일 문의. 둥글둥글한 오픈소스 3D 그림으로 상태를 바로 알 수 있게.
+
+### 결정
+- 404 문구는 하나. 존재를 숨기는 화면(/write · /games · /login)에 「잘못된 접근」을 따로 띄우면 그 주소가 있다는 뜻이 된다.
+- STATES.md 의 큰 「404」 숫자 대신 문장을 제목으로, 코드는 작은 글씨로(사용자 결정).
+- 그림은 Microsoft Fluent Emoji 3D(MIT) — 나침반 · 공사 바리케이드. 고지는 `public/status/LICENSE.txt`.
+- 문의 주소는 랜딩에 공개된 `LANDING.contact.email`. 메일 앱이 없는 사람을 위해 주소 글자를 선택할 수 있게 뒀다.
+
+### 개발 중 발견
+- [fixed] 랜딩 · 블로그 HTML 에 나침반 preload 가 들어감 → Next 가 루트 not-found 를 모든 페이지에 싣고 React 가 그 안의 img 를 preload → `loading="lazy"` + 테스트.
+- [fixed] 오류가 콘솔에 두 번 찍힘 → Next 가 이미 기록한다. 직접 넣은 console.error 제거.
+- [n/a] 내장 브라우저에서 「다시 시도」가 멈춘 듯 보임 → Chrome(Playwright)에서는 모션 켬 · 끔 모두 복구됨. 가려진 창에서 View Transition 이 진행되지 않은 것으로 추정.
+- [fixed · qa MEDIUM] `/write` 가 404 인데 탭 제목은 「글쓰기 · Buddle」 → 정적 `metadata` 는 `canWrite()` 와 무관하게 나간다(12-03부터) → `generateMetadata` 안에서도 `notFound()`. 테스트 `write-page.test.ts`, 브라우저에서 제목 · robots 가 없는 주소와 같음을 확인.
+- [deferred] 같은 구조가 `/games`(「게임」) · `/login`(「로그인」)에도 있다(PR #17 로 master 에 들어옴) — `fix/games-404` 에서 같은 방식으로.
+- [open · qa LOW] `/write` 404 는 서버 HTML 의 body 가 비어 JS 가 있어야 그려진다(요청마다 그리는 라우트). curl 로는 없는 주소와 구별된다.
+- [open · 참고] `robots.ts` 의 `Disallow: /write` 와 공개 저장소가 이미 경로를 드러낸다 — 화면 문구 통일은 일반 방문자 기준의 숨김이다.
+- [deferred] 게임 zone 의 `404.html` 문구 — `fix/games-404` 에서 이어서.
+- [fixed] PR #17 머지 뒤 master 와 충돌 — 이 파일 1곳. 양쪽 절을 모두 남겼다.
+- [fixed] 병합 커밋의 pre-commit 에서 `editor-app.test.tsx` 자동 저장 테스트가 2회 연속 실패(「저장됨」 기대, 「저장 중…」) → 저장소에 값이 들어간 것만 기다리고 상태 문구는 바로 단언해서, 부하가 있으면 화면 갱신보다 앞선다. 단독은 5/5 통과 → 상태 문구도 `waitFor` 로 기다린다. 12-23 절들의 [flaky] 자동 저장 테스트와 같은 원인으로 보인다.
+
 ## 2026-12-24 — games zone 운영 반영 전 점검 (브랜치 feat/games-zone)
 범위: `apps/games` `build.mjs` · `src/build-plan.ts`(blankPages) · `vercel.json`(trailingSlash 제거) · `apps/web` `app/robots.ts` · `app/api/auth/{login,callback}` · README · architecture §1.7 · handoff.
 

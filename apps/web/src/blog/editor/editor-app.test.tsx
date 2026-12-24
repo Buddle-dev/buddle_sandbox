@@ -60,7 +60,8 @@ describe('EditorApp', () => {
     expect(screen.getAllByRole('textbox', { name: '슬러그' })[0]).toHaveValue('React-Query-캐시');
     expect(screen.getByRole('status')).toHaveTextContent('입력 중');
     await waitFor(async () => expect((await store.list())[0].title).toBe('React Query 캐시'), { timeout: 3000 });
-    expect(screen.getByRole('status')).toHaveTextContent('저장됨');
+    // 저장소에 먼저 들어가고 상태 문구는 그다음 렌더에 바뀐다 — 바로 단언하면 부하가 있을 때 「저장 중…」을 본다
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('저장됨'));
   });
 
   it('opens an existing draft by id and shows its markdown in the md view', async () => {

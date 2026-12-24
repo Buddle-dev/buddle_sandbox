@@ -4,7 +4,11 @@ import { notFound } from 'next/navigation';
 import { canWrite } from '../../../src/blog/editor/can-write';
 import { EditorLoader } from '../../../src/blog/editor/editor-loader';
 
-export const metadata: Metadata = { title: '글쓰기', robots: { index: false, follow: false } };
+/** 정적 metadata 로 두지 않는다 — 막힌 사람에게도 탭 제목 「글쓰기」가 나가 존재가 드러난다 */
+export async function generateMetadata(): Promise<Metadata> {
+  if (!(await canWrite())) notFound();
+  return { title: '글쓰기', robots: { index: false, follow: false } };
+}
 
 /** 요청마다 판정한다(정적 생성 금지) — 접근 조건이 env · 로그인 세션에 달려 있다 */
 export const dynamic = 'force-dynamic';

@@ -33,6 +33,8 @@ src/blog/editor/     노션식 에디터(Tiptap 3). **꺼 둔 상태가 기본**
                      켜는 조건: BLOG_EDITOR_ENABLED=true + 세션 user id === OWNER_USER_ID(세션은 src/auth/ — 로그인 env 가 없으면 null).
                      로컬에서 보기: BLOG_EDITOR_DEV_BYPASS=1 (NODE_ENV=production 이면 무시). 에디터 번들은 /write 에서만 dynamic import(ssr:false).
                      초안은 지금 IndexedDB(EditorStore 인터페이스) — Supabase 를 붙이면 구현체만 바꾼다.
+src/errors/          오류 화면(404 · 500) 문구와 배치. app/not-found · app/error · app/global-error 가 쓴다.
+                     404 문구는 하나 — 숨긴 화면(/write 등)에 다른 문장을 쓰면 존재가 드러난다. 그림은 public/status/(Fluent Emoji 3D, MIT — LICENSE.txt 함께 배포).
 src/seo/             검색 · GEO. 사이트 메타 SSOT 는 seo/site.ts(도메인 · 이름 · 저자 — 사실은 랜딩 content 에서만).
                      새 페이지는 pageMetadata({ title, description, path }) 로 canonical · OG · 트위터를 한 번에 — Next 는 하위 openGraph 가
                      상위 것을 통째로 대체한다. 구조화 데이터는 <JsonLd data={graph(...)}/>. 검색 엔진 소유 확인은 env

@@ -94,6 +94,7 @@ buddle_sandbox/
 │     │  ├─ filter/store.ts      강의 필터 상태(산업군 막대 ↔ 강의 이력 공유, useSyncExternalStore)
 │     │  ├─ fx/                  words · bars · shards · sparkline(+스크럽) · carousel · course-filter · magnet · hero-fade · latest · dissolve · intro · meta (순수 함수 + 테스트; deck 은 v2.1, tilt 는 v3, stack 은 2026-12-23 에서 제거)
 │     │  ├─ sections/            section.tsx(래퍼, layout stack|split) + 10개 섹션 + intro(히어로 뒤 문장 블록, 섹션 아님) · meta-label + use-count-up · use-magnetic
+│     ├─ src/errors/             오류 화면(404 · 500): copy(문구 · 문의 메일) · status-page(배치) · error-status(500 본문)
 │     ├─ src/seo/                site(SITE · 절대 URL SSOT) · metadata(canonical · OG · 트위터 · 소유 확인 env) · json-ld(schema.org) · rss · llms · token-colors(OG 용 토큰 읽기)
 │     ├─ src/shell/              palette-items.ts(⌘K 항목, 순수 함수) · clipboard.ts — 세 라우트 공통. 조립은 app/command-palette.tsx
 │     │  └─ landing.tsx          컴포지션
@@ -105,6 +106,7 @@ buddle_sandbox/
 │     │  └─ editor/            노션식 에디터(꺼 둠, /write 전용 동적 import): access · can-write(server-only) · draft · autosave · store(IndexedDB) · templates · extensions · slash-items · slash-command · block-ops · block-handle · bubble-toolbar · property-panel · editor-app · editor-loader
 │     │  └─ comments/          익명 댓글: service(검증 → DB → HTTP) · config(env 게이트) · supabase-db(server-only) · server(라우트 조립) · api · comments-section(UI)
 │     ├─ content/posts/          블로그 글 원본(.md, 84편 — velog 에서 옮김). 에디터를 켜면 Supabase posts 로 넘어간다
+│     ├─ public/status/          오류 화면 그림(Fluent Emoji 3D → WebP) + LICENSE.txt(MIT 고지)
 │     ├─ public/blog/img/        글 이미지(velog CDN 에서 복사, 파일명 = URL 해시)
 │     └─ tests/setup.ts          jsdom 폴리필 (window 가 없는 node 환경 테스트도 허용)
 │
