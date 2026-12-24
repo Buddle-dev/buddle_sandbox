@@ -1,6 +1,6 @@
 # apps/web — 패키지 규칙
 
-Next.js 16 App Router. 메인 zone: `/` 랜딩 · `/blog` 블로그 · `/calendar` 비공개 캘린더. 태그 `scope:web type:app`.
+Next.js 16 App Router. 메인 zone: `/` 랜딩 · `/blog` 블로그 · `/calendar` 교육 일정 · `/games` 게임 목록(소유자 전용). 태그 `scope:web type:app`.
 
 > **랜딩 v2 적용 완료 (2026-11-01).** 스펙 `docs/handoff/landing-v2/README.md`, 디자인 참고물 `design/Profile.dc.html`(코드 복사 금지). 결과·결정은 `docs/state/handoff.md` "Phase 2b 결과".
 > **v2.1 slash 모션 (2026-11-08).** slash.page 역설계 4기법(히어로 광선·타이포 / 숫자 스파크라인 / 강의 행+캐럿 / 멘토링 sticky 스택 — 2026-12-23 스크롤 캐러셀로 교체)을 토큰·`fx/` 순수 함수로 이식. 표·결정은 README "v2.1" 절, 결과는 handoff "Phase 2c". swarm-cursors(라이선스 없음)는 코드·컨셉 모두 미사용.
@@ -30,7 +30,7 @@ src/landing/         랜딩 전용 (content · scroll · observe · fx · sectio
                      filter/store.ts = 산업군 막대 ↔ 강의 이력이 공유하는 필터 상태
 src/blog/            블로그(목록 · 글 · 렌더). 글 원본은 content/posts/*.md, 이미지 public/blog/img/ — tools/migrate-velog.mjs 가 만든다
 src/blog/editor/     노션식 에디터(Tiptap 3). **꺼 둔 상태가 기본** — /write 는 canWrite() 가 false 면 404.
-                     켜는 조건: BLOG_EDITOR_ENABLED=true + 세션 user id === BLOG_OWNER_USER_ID(세션은 OAuth 연동 전까지 null).
+                     켜는 조건: BLOG_EDITOR_ENABLED=true + 세션 user id === OWNER_USER_ID(세션은 src/auth/ — 로그인 env 가 없으면 null).
                      로컬에서 보기: BLOG_EDITOR_DEV_BYPASS=1 (NODE_ENV=production 이면 무시). 에디터 번들은 /write 에서만 dynamic import(ssr:false).
                      초안은 지금 IndexedDB(EditorStore 인터페이스) — Supabase 를 붙이면 구현체만 바꾼다.
 src/seo/             검색 · GEO. 사이트 메타 SSOT 는 seo/site.ts(도메인 · 이름 · 저자 — 사실은 랜딩 content 에서만).
@@ -40,6 +40,12 @@ src/seo/             검색 · GEO. 사이트 메타 SSOT 는 seo/site.ts(도메
 src/blog/comments/   익명 댓글. 브라우저 → /api/posts/[slug]/comments · /api/comments/[id] → Supabase RPC.
                      env(SUPABASE_URL · SUPABASE_SECRET_KEY · COMMENT_IP_SALT)가 없으면 API 503 + UI 「댓글은 곧 열려요」.
                      규칙(레이트리밋 · 잠금 · 답글 깊이)은 SQL 에만 있다 — 여기서 다시 구현하지 않는다. 켜는 절차는 supabase/README.md
+src/auth/            소유자 로그인(Supabase Auth + Google, 2026-12-23). config(env 게이트) · owner(판정, 순수) · safe-next(오픈 리다이렉트 방지) · session(server-only).
+                     라우트: /login · /api/auth/{login,callback,logout}. env(SUPABASE_URL · SUPABASE_PUBLISHABLE_KEY)가 없으면 전부 404.
+                     소유자 = 세션 user id === OWNER_USER_ID. 개발 서버에서만 OWNER_DEV_BYPASS=1. 세션 쿠키는 httpOnly — 브라우저 JS 가 Supabase 를 직접 부르지 않는다.
+                     proxy.ts(Next 16 의 middleware)는 토큰 갱신만 하고 matcher 는 /games · /write · /login 뿐이다 — 넓히면 랜딩 · 블로그가 요청마다 함수를 지난다.
+src/games/           /games 목록(소유자 전용, 아니면 404) + /games/<id>/… → games zone rewrite(GAMES_ZONE_URL 없으면 404).
+                     links(공유 주소 계산, 서버 전용 — GAMES_ID_SECRET) · rewrites(순수) · game-list(클라이언트: 복사). 게임 코드는 여기 없다(apps/game-*).
 src/shell/           세 라우트 공통 — palette-items(⌘K 항목) · clipboard. 조립은 app/command-palette.tsx
 tests/setup.ts       jsdom 폴리필
 ```

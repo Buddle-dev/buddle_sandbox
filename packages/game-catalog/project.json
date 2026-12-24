@@ -1,0 +1,50 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "game-catalog",
+  "root": "packages/game-catalog",
+  "sourceRoot": "packages/game-catalog/src",
+  "projectType": "library",
+  "tags": [
+    "scope:shared",
+    "type:util"
+  ],
+  "targets": {
+    "test": {
+      "executor": "@nx/vitest:test",
+      "outputs": [
+        "{options.reportsDirectory}"
+      ],
+      "options": {
+        "config": "packages/game-catalog/vite.config.ts"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "outputs": [
+        "{options.outputFile}"
+      ],
+      "options": {
+        "lintFilePatterns": [
+          "packages/game-catalog/**/*.ts",
+          "packages/game-catalog/**/*.tsx",
+          "packages/game-catalog/**/*.js",
+          "packages/game-catalog/**/*.jsx",
+          "packages/game-catalog/**/*.mjs",
+          "packages/game-catalog/**/*.cjs"
+        ]
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": [
+        "default",
+        "^production"
+      ],
+      "options": {
+        "cwd": "packages/game-catalog",
+        "command": "tsc --noEmit -p tsconfig.json"
+      }
+    }
+  }
+}

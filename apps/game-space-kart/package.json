@@ -1,0 +1,15 @@
+{
+  "name": "@sandbox/game-space-kart",
+  "version": "0.1.0",
+  "private": true,
+  "description": "별똥별 그랑프리 — 만화풍 3D 우주 카트 레이스(Vite + three.js). games zone 이 /games/<id>/ 아래로 빌드한다",
+  "type": "module",
+  "dependencies": {
+    "@fontsource/jua": "^5.3.1",
+    "postprocessing": "^6.39.6",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0"
+  }
+}

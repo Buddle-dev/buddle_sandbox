@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>별똥별 그랑프리</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='m32 5 8 17 19 3-14 13 4 19-17-10-17 10 4-19L5 25l19-3Z' fill='%23ffd22e' stroke='%23241152' stroke-width='4'/></svg>">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="load"><div class="lstar"></div><p>별을 모으는 중 <span id="lp">0</span>%</p></div>
+
+<section id="menu" class="screen" hidden>
+  <header><h1><span>별똥별</span><span>그랑프리</span></h1><p>무지개 다리를 건너는 우주 카트 레이스</p></header>
+  <div class="pick">
+    <button id="pv" class="arrow" aria-label="이전 캐릭터">◀</button>
+    <div class="who"><strong id="rn"></strong><span id="rd"></span></div>
+    <button id="nx" class="arrow" aria-label="다음 캐릭터">▶</button>
+  </div>
+  <div class="row"><div id="lv" role="radiogroup" aria-label="난이도"><button data-l="easy">쉬움</button><button data-l="normal">보통</button><button data-l="hard">어려움</button></div><button id="go">출발!</button></div>
+  <ul class="keys"><li><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> 운전</li><li><kbd>Space</kbd> 드리프트 · 공중 묘기</li><li><kbd>X</kbd> 부스터</li><li><kbd>Z</kbd> 아이템</li><li><kbd>C</kbd> 뒤 보기</li><li><kbd>Esc</kbd> 일시정지</li></ul>
+</section>
+
+<section id="hud" hidden>
+  <div id="rank" data-r="1"></div>
+  <div class="tr"><div id="lap"></div><div id="time"></div></div>
+  <div id="item"><div id="itemi"></div><kbd>Z</kbd></div><div id="itemn"></div>
+  <canvas id="map" width="400" height="400"></canvas>
+  <div class="boost"><div id="tanks"><i></i><i></i><kbd>X</kbd></div><div id="gauge"><div id="gfill"></div></div></div>
+  <div id="dial"><b id="speed">0</b><span>km/h</span></div>
+  <div id="warn" hidden>반대 방향이에요!</div>
+</section>
+<div id="msg" class="msg"></div>
+<section id="pause" class="screen dim" hidden><h2>잠깐 멈춤</h2><button id="resume">계속하기</button><button id="restart" class="sub">다시 시작</button><button id="quit" class="sub">처음으로</button></section>
+<section id="result" class="screen" hidden><h2 id="rt"></h2><ol id="list"></ol><p id="best"></p><div class="row"><button id="again">한 판 더</button><button id="home" class="sub">캐릭터 바꾸기</button></div></section>
+<button id="mute" aria-label="소리 켜고 끄기"></button>
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>
