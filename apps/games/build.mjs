@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 
 import { catalog } from '@sandbox/game-catalog'
 
-import { buildPlan } from './src/build-plan.ts'
+import { blankPages, buildPlan } from './src/build-plan.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
 // 로컬 편의 — apps/games/.env.local(커밋하지 않는다)이 있으면 읽는다. 배포 환경은 호스트의 env 를 쓴다
@@ -54,5 +54,6 @@ for (const t of plan) {
 
 // zone 루트와 틀린 주소는 아무것도 알려 주지 않는다
 const blank = '<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="robots" content="noindex"><title>404</title><p>찾을 수 없는 주소입니다.</p></html>\n'
-await writeFile(join(distDir, '404.html'), blank)
+await mkdir(join(distDir, 'games'), { recursive: true })
+for (const file of blankPages(distDir)) await writeFile(file, blank)
 console.log(`games zone: ${plan.length}개 게임 → dist/`)

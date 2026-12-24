@@ -44,6 +44,12 @@
 3. Google OAuth 클라이언트 → Supabase Google 공급자 · Redirect URL 등록, web 에 `SUPABASE_PUBLISHABLE_KEY`.
 4. 한 번 로그인 → Supabase Users 의 내 UID 를 `OWNER_USER_ID` 로 → 재배포.
 
+### 운영 반영 진행 (2026-12-24)
+- `feat/games-zone` 을 `origin/master`(PR #15 까지)에 rebase. 충돌은 `docs/state/qa-log.md` 한 곳. `feat/remove-hero-3d` 는 PR #10 으로 이미 머지돼 PR 범위는 games zone 커밋뿐이다.
+- 사전 조사(로그인 왕복 · Vercel · 누출 · Supabase, 4갈래 + 반박 검증)로 배포 전 고칠 것 5건을 고쳤다 — qa-log 2026-12-24 절.
+- 운영 실측: `/api/health` `db: disabled` · `/login` 404 → **Supabase 운영 프로젝트가 web 에 연결돼 있지 않다.** 위 3번 앞에 「Supabase 프로젝트 만들기 + `SUPABASE_URL`」 이 추가된다(`apps/games/README.md` 3번 표).
+- 로컬 `fix/games-404`(다른 세션, 워크트리 `distracted-bardeen-104f4c`)는 rebase 전 커밋 위에 있고 `feat/error-pages`(PR #16)와 짝이다. `apps/games/build.mjs` 의 404 쓰기 줄이 이 브랜치와 겹친다 — 그쪽을 rebase 할 때 `blankPages()` 를 살린다.
+
 ### 남긴 것
 - 실제 Google 로그인 왕복과 Vercel 에서의 rewrite · 헤더 동작은 미검증(qa-log "미검증").
 - 로컬 전용 파일 `apps/web/.env.local` · `apps/games/.env.local`(테스트 비밀값, gitignore) — `OWNER_DEV_BYPASS=1` 이 켜져 있다.

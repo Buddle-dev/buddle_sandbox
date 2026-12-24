@@ -26,3 +26,12 @@ describe('gamesRewrites', () => {
     expect(rules[1].destination).toBe('https://z.example/games/:id/:path*');
   });
 });
+
+describe('robots.txt', () => {
+  it('목록(/games)만 막고 게임 주소(/games/<id>)는 막지 않는다 — 막으면 크롤러가 noindex 헤더를 읽지 못해 주소가 색인에 남을 수 있다', async () => {
+    const { default: robots } = await import('../../app/robots');
+    const rules = robots().rules as { disallow: string[] };
+    expect(rules.disallow).toContain('/games$');
+    expect(rules.disallow).not.toContain('/games');
+  });
+});

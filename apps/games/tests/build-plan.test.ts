@@ -1,6 +1,6 @@
 import { gameId } from '@sandbox/game-catalog'
 
-import { buildPlan } from '../src/build-plan.ts'
+import { blankPages, buildPlan } from '../src/build-plan.ts'
 
 const SECRET = 'test-secret-0123456789abcdef-0123456789'
 const CATALOG = [
@@ -37,5 +37,15 @@ describe('buildPlan', () => {
 
   it('slug 가 겹치면 던진다', () => {
     expect(() => buildPlan([CATALOG[0], CATALOG[0]], SECRET, opts)).toThrow(/겹칩니다/)
+  })
+})
+
+describe('blankPages', () => {
+  it('폴더 목록이 뜰 수 있는 자리(zone 루트 · /games/)마다 빈 문서를 둔다 — 호스트의 Directory Listing 이 켜져도 id 폴더 이름이 보이지 않는다', () => {
+    expect(blankPages(opts.distDir)).toEqual([
+      '/repo/apps/games/dist/404.html',
+      '/repo/apps/games/dist/index.html',
+      '/repo/apps/games/dist/games/index.html',
+    ])
   })
 })

@@ -4,6 +4,45 @@
 > 기록 대상: qa-verifier 지적 사항, 개발 중 스스로 발견한 버그, 컨벤션 위반(토큰 하드코딩·경계·커밋 규칙), 재현 안 되는 간헐 이슈, 의도적으로 미룬 결함.
 > 형식: `[상태] 증상 → 원인 → 조치(커밋)`. 상태는 `fixed` / `open` / `deferred` / `wontfix` / `flaky`.
 
+## 2026-12-24 — games zone 운영 반영 전 점검 (브랜치 feat/games-zone)
+범위: `apps/games` `build.mjs` · `src/build-plan.ts`(blankPages) · `vercel.json`(trailingSlash 제거) · `apps/web` `app/robots.ts` · `app/api/auth/{login,callback}` · README · architecture §1.7 · handoff.
+
+### 한 일
+- `origin/master`(PR #15 까지)에 rebase — 충돌 `docs/state/qa-log.md` 1곳(양쪽 절 보존). `feat/remove-hero-3d` 는 PR #10 으로 이미 머지.
+- 운영 실측: `/api/health` → `db: disabled`, `/games` · `/login` · `/games/space-kart` 404(env 없음 — 의도한 닫힘).
+- 사전 조사 워크플로우 4갈래(로그인 왕복 · Vercel rewrite/헤더 · 공개 저장소 누출 · Supabase 준비) + 갈래별 반박 검증. 코드와 문서 대조이고 실제 배포 · 로그인은 아직 없다.
+
+### 조사에서 나온 것
+- [fixed · important] zone 의 `/` 와 `/games/` 에 index 가 없다 → Vercel 프로젝트의 Directory Listing 이 켜져 있으면 `/games/` 가 id 폴더 이름을 보여 준다(custom 404 는 목록을 막지 못한다 — Vercel 문서). zone 호스트는 공개 저장소의 배포 기록에 남아 비밀이 아니다 → `blankPages()` 로 두 곳에 빈 문서. 대신 zone 루트는 404 가 아니라 빈 문서 200 이다.
+- [fixed · important] zone `trailingSlash: true`(붙이는 308) × web(Next, 떼는 308) → 확장자 없는 하위 경로가 404 대신 리다이렉트 루프가 될 수 있다(반박 검증: plausible — 배포가 없어 재현 못 함) → zone 에서 설정 제거. 게임은 절대 base 라 끝 슬래시가 필요 없다.
+- [fixed · important] `robots.txt` 의 `Disallow: /games` 가 `/games/<id>` 까지 막아 크롤러가 noindex 헤더를 못 읽는다 → `/games$`.
+- [fixed · important] README 가 `SUPABASE_URL` 이 이미 있다고 전제했다. 운영에는 없다 → env 표에 추가, `/login` 404 일 때 볼 곳 안내.
+- [fixed · important] 첫 로그인(소유자 미등록) 직후 README 가 말한 안내문이 아니라 `/games` 404 에 도착한다 → README 5번을 실제 동작으로 고침.
+- [fixed · minor] callback 이 실패 이유를 버려 처음 켤 때 원인을 가를 수 없다 → 이유 한 단어만 `console.error`(code · 토큰 · 설명문은 남기지 않는다, 식별자 모양만 통과).
+- [fixed · minor] 「다른 계정으로 다시 로그인」 안내와 달리 Google 이 같은 계정으로 바로 돌려보낼 수 있다 → `prompt=select_account`.
+- [open · important] 로그인만 켜면 휴면 방지 Cron 이 Supabase 를 부르지 않는다(health 가 댓글 env 에 묶임) → README 에 적고 미룸(architecture §1.7).
+- [deferred · minor] 미리보기 주소에서는 로그인이 끝나지 않는다(redirectTo = 요청 호스트, Redirect URLs 는 운영만) → 로그인 env 를 Production 에만 넣도록 안내.
+- [deferred · minor] `?next=` 가 붙은 callback 주소가 Supabase 의 정확 일치 항목에 통과하는지 미확인 → 첫 왕복에서 주소창 확인, 안 되면 `…/callback**`.
+- [deferred · minor] PKCE `flowId` 미전달(verifier 슬롯 쿠키가 남는다) · `setAll` 이 ssr 의 캐시 금지 헤더를 버린다 · 외부 rewrite 캐시로 rev 폐기 뒤 해시 에셋이 CDN 에 남을 수 있다 · 번들의 three(MIT) · postprocessing(Zlib) 고지가 배포물에 남는지 미확인.
+- 누출 스캔: 추가된 텍스트 82개 · 바이너리 35개에서 비밀값 · 키 · project ref · user id · 운영 게임 id 0건. 게임 소스의 통신은 자기 에셋 fetch 뿐, localStorage 키는 전부 `sk-`.
+
+### qa-verifier 판정
+- **PASS**(HIGH 0 · MEDIUM 1 · LOW 7). zone 실빌드 + 미리보기로 `/` · `/games/` 200(본문에 id 0건), 틀린 id · slug 404, 리다이렉트 없음 확인. `Disallow: /games$` 가 Next 직렬화에서 그대로 나감 확인.
+  - [fixed · MEDIUM] callback 로그 테스트가 「식별자 모양만 통과」를 고정하지 않았다(가드를 지워도 통과) → 개행 · 공백 · 65자 · `error_description` · `no_code` · `error` 만 있는 경우를 단언.
+  - [fixed · LOW] 테스트 상태 초기화에 `oauthOptions` 누락, spy 를 `finally` 없이 복원, login 라우트 줄바꿈, `apps/games/CLAUDE.md` 규칙 5 에 빈 문서 200 예외 미기재.
+  - [deferred · LOW] robots 단언이 rewrite 테스트 파일에 있다 · `build.mjs` 가 `blankPages()` 를 실제로 쓰는지는 실빌드로만 확인 · `/games$` 는 `$` 를 모르는 크롤러에는 목록 차단이 사라진다(목록은 비소유자에게 404 + noindex 라 실해 없음).
+
+### 환경
+- Vercel 커넥터가 연결된 계정에는 프로젝트가 0개다 — `buddle.it.kr` 을 호스팅하는 계정과 다르다. web 프로젝트 설정 · env 는 읽지 못했고 운영 응답(curl)으로만 추정했다.
+- 로컬 `fix/games-404`(다른 세션)는 rebase 전 커밋 위에 있다. 건드리지 않았다. `build.mjs` 의 404 쓰기 줄이 겹친다.
+
+### 테스트
+- 실패 테스트 먼저 5개(games 2 · web 3) → 구현 후 `nx run-many -t lint test typecheck` 통과(web 290 · games 10 — 판정 뒤 보강 포함), `nx build web` 통과.
+- zone 을 임시 비밀값으로 빌드: `dist/{404.html,index.html,games/index.html,games/<id>/}`.
+
+### 아직 못 한 것 (계정 작업 뒤)
+- [open] 실제 Google 로그인 왕복 · 세션 쿠키 · proxy 토큰 갱신, Vercel 의 rewrite · 헤더(중복 CSP 병합 포함) · 끝 슬래시 동작.
+
 ## 2026-12-23 — games zone · 소유자 로그인 (브랜치 feat/games-zone)
 범위: `packages/game-catalog`(신규) · `apps/game-space-kart`(신규, ~/Documents/space-kart 이전) · `apps/games`(신규, zone 조립) · `apps/web` `src/auth/*` · `proxy.ts` · `app/login` · `app/api/auth/*` · `app/games` · `src/games/*` · `src/security/headers.ts` gameHeaders · `next.config.ts` rewrites · `eslint.config.mjs` scope:games · 루트 `package.json` overrides. 결정은 `docs/architecture.md` §1.7.
 

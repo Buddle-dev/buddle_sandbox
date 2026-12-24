@@ -177,10 +177,14 @@ velog GraphQL ─ tools/import-velog.mjs ─▶ docs/archive/velog/*.md + index.
 
 ### 알고 가는 것
 - 게임 JS 는 메인 사이트와 **같은 출처**에서 돈다(localStorage 공유, 소유자 브라우저에서는 `/games` 를 fetch 할 수 있음). 세션 쿠키는 httpOnly. 완전히 가르려면 게임을 다른 출처(서브도메인)로 옮겨야 하는데, 그러면 "같은 도메인" 요구와 충돌한다 — 대신 올리기 전 코드 검토를 규칙으로 뒀다(`apps/games/CLAUDE.md` 7).
-- 공유 주소는 끝 슬래시 없는 `/games/<id>` 다. web 이 `/games/<id>/` 를 308 로 정리한 뒤 zone 의 `/games/<id>/` 로 넘긴다.
+- 공유 주소는 끝 슬래시 없는 `/games/<id>` 다. web 이 `/games/<id>/` 를 308 로 정리한 뒤 zone 의 `/games/<id>/` 로 넘긴다. zone 은 끝 슬래시를 강제하지 않는다(2026-12-24) — 강제하면 web 의 「떼기」와 zone 의 「붙이기」가 만나 확장자 없는 하위 경로에서 리다이렉트가 돈다.
+- zone 호스트(`*.vercel.app`)는 비밀이 아니다(공개 저장소의 배포 기록에 남는다). 그래서 폴더 목록이 뜰 수 있는 zone 루트 · `/games/` 에 빈 문서를 둔다 — 호스트 설정(Directory Listing)에 기대지 않는다.
+- `robots.txt` 는 목록(`/games$`)만 막는다. 게임 주소까지 막으면 크롤러가 `X-Robots-Tag: noindex` 를 읽지 못한다.
 
 ### 미룬 것
-- 실제 Google 로그인 왕복은 운영 키가 있어야 확인된다(절차 `apps/games/README.md`).
+- 실제 Google 로그인 왕복 · Vercel 위 rewrite/헤더 동작은 운영 키와 zone 배포가 있어야 확인된다(절차 `apps/games/README.md`). 2026-12-24 현재 운영에는 Supabase 프로젝트도 연결돼 있지 않다(`/api/health` → `db: disabled`).
+- 로그인만 켜면 휴면 방지 Cron 이 Supabase 를 부르지 않는다(health 가 댓글 설정에 묶여 있다). 댓글을 같이 켜거나 health 를 로그인 설정과도 묶는 변경이 필요하다.
+- 미리보기 배포에서의 로그인(redirectTo 를 요청 호스트로 만든다), PKCE `flowId` 전달, `setAll` 의 캐시 금지 헤더 전달 — 소유자 한 명이 운영 도메인에서만 쓰는 동안은 실해가 없어 미뤘다.
 - 게임별 접속 수 · 만료 시간 · 수강생별 링크는 없다. 필요해지면 zone 앞에 서명 검증(Edge)을 둔다.
 
 ## 2. 캘린더 — "주기적으로 .ics 넣기 vs 연동"

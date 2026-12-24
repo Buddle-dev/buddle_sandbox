@@ -28,3 +28,9 @@ describe('zone 응답 헤더 (vercel.json)', () => {
     expect(get('Cache-Control')).toContain('must-revalidate')
   })
 })
+
+describe('zone 주소 규칙 (vercel.json)', () => {
+  it('끝 슬래시를 강제하지 않는다 — 메인 사이트(Next)는 끝 슬래시를 떼므로, 붙이는 308 과 만나면 리다이렉트가 돈다', () => {
+    expect((config as Record<string, unknown>).trailingSlash).toBeUndefined()
+  })
+})

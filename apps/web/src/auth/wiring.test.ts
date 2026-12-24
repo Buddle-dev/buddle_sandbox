@@ -11,7 +11,8 @@ const state = vi.hoisted(() => ({
   cookies: [] as { name: string; value: string }[],
   user: null as { id: string } | null,
   getUserError: null as { message: string } | null,
-  exchangeError: null as { message: string } | null,
+  exchangeError: null as { message: string; code?: string } | null,
+  oauthOptions: null as { queryParams?: Record<string, string> } | null,
   getUser: 0,
   getSession: 0,
   signOut: 0,
@@ -34,7 +35,7 @@ vi.mock('@supabase/ssr', () => ({
         return { data: { session: null }, error: null };
       },
       exchangeCodeForSession: async () => ({ error: state.exchangeError }),
-      signInWithOAuth: async (a: { options: { redirectTo: string } }) => ({
+      signInWithOAuth: async (a: { options: { redirectTo: string; queryParams?: Record<string, string> } }) => (state.oauthOptions = a.options, {
         data: { url: `https://x.supabase.co/auth/v1/authorize?redirect_to=${encodeURIComponent(a.options.redirectTo)}` },
         error: null,
       }),
@@ -59,7 +60,7 @@ const SESSION = [{ name: 'sb-x-auth-token', value: 'jwt' }];
 const AUTH_ENV = { SUPABASE_URL: 'https://x.supabase.co', SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_x' };
 
 beforeEach(() => {
-  Object.assign(state, { cookies: [], user: null, getUserError: null, exchangeError: null, getUser: 0, getSession: 0, signOut: 0 });
+  Object.assign(state, { cookies: [], user: null, getUserError: null, exchangeError: null, oauthOptions: null, getUser: 0, getSession: 0, signOut: 0 });
   vi.unstubAllEnvs();
   for (const [k, v] of Object.entries(AUTH_ENV)) vi.stubEnv(k, v);
   // NODE_ENV 는 건드리지 않는다(test) — production 으로 바꾸면 React 의 개발용 JSX 런타임이 깨진다. 우회 플래그 테스트만 따로 바꾼다
@@ -229,5 +230,51 @@ describe('/api/auth 라우트', () => {
     const same = await POST(new Request(`${ORIGIN}/api/auth/logout`, { method: 'POST', headers: { 'sec-fetch-site': 'same-origin' } }));
     expect(same.headers.get('location')).toBe(`${ORIGIN}/`);
     expect(state.signOut).toBe(1);
+  });
+});
+
+describe('첫 왕복을 진단할 수 있게', () => {
+  it('callback 실패는 이유(코드)만 로그에 남긴다 — code · 토큰 · 설명문은 남기지 않고, 식별자 모양이 아니면 unknown', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const { GET } = await import('../../app/api/auth/callback/route');
+      const logFor = async (query: string) => {
+        spy.mockClear();
+        const res = await GET(new Request(`https://buddle.it.kr/api/auth/callback${query}`));
+        expect(res.headers.get('location')).toBe('https://buddle.it.kr/login?error=callback');
+        return spy.mock.calls.flat().join(' ');
+      };
+
+      state.exchangeError = { message: 'bad verifier detail', code: 'bad_code_verifier' };
+      const exchanged = await logFor('?code=SECRETCODE&next=/games');
+      expect(exchanged).toContain('bad_code_verifier');
+      expect(exchanged).not.toContain('SECRETCODE');
+      expect(exchanged).not.toContain('bad verifier detail');
+      state.exchangeError = null;
+
+      const provider = await logFor('?error=access_denied&error_code=provider_disabled&error_description=PRIVATE_DETAIL');
+      expect(provider).toContain('provider_disabled');
+      expect(provider).not.toContain('PRIVATE_DETAIL');
+
+      expect(await logFor('?error=access_denied')).toContain('access_denied');
+      expect(await logFor('')).toContain('no_code');
+
+      // 쿼리는 남이 만들 수 있다 — 개행 · 공백 · 긴 값으로 로그 줄을 위조하지 못한다
+      for (const bad of ['a%0AINJECTED', 'two%20words', 'x'.repeat(65)]) {
+        const logged = await logFor(`?error_code=${bad}`);
+        expect(logged).toContain('unknown');
+        expect(logged).not.toContain('INJECTED');
+        expect(logged).not.toContain('two words');
+        expect(logged).not.toContain('x'.repeat(65));
+      }
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it('Google 계정 선택 화면을 매번 띄운다 — 부계정으로 들어갔을 때 다시 고를 수 있게', async () => {
+    const { GET } = await import('../../app/api/auth/login/route');
+    await GET(new Request('https://buddle.it.kr/api/auth/login'));
+    expect(state.oauthOptions?.queryParams).toEqual({ prompt: 'select_account' });
   });
 });
