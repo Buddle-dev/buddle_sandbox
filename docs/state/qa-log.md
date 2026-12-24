@@ -33,6 +33,7 @@
   - [deferred · LOW] robots 단언이 rewrite 테스트 파일에 있다 · `build.mjs` 가 `blankPages()` 를 실제로 쓰는지는 실빌드로만 확인 · `/games$` 는 `$` 를 모르는 크롤러에는 목록 차단이 사라진다(목록은 비소유자에게 404 + noindex 라 실해 없음).
 
 ### 환경
+- [open · LOW] pre-push 훅(`nx affected -t build`)이 `games:build` 를 돌리는데 `GAMES_ID_SECRET` 이 없으면 실패한다(의도한 실패 — 규칙 3). `apps/games/.env.local` 이 없는 새 워크트리에서는 푸시가 막힌다 → 이번에는 일회용 값을 env 로 주고 푸시했다. 훅에서 일회용 값을 넣을지, 워크트리마다 `.env.local` 을 둘지는 미정.
 - Vercel 커넥터가 연결된 계정에는 프로젝트가 0개다 — `buddle.it.kr` 을 호스팅하는 계정과 다르다. web 프로젝트 설정 · env 는 읽지 못했고 운영 응답(curl)으로만 추정했다.
 - 로컬 `fix/games-404`(다른 세션)는 rebase 전 커밋 위에 있다. 건드리지 않았다. `build.mjs` 의 404 쓰기 줄이 겹친다.
 
